@@ -1,8 +1,8 @@
 from pathlib import Path
 import pytest
 
-from uml.lexer import Lexer
-from uml.parser import Parser
+from Parser.uml.lexer import Lexer
+from Parser.uml.parser import Parser
 
 UML_FIXTURES = Path(__file__).parent.parent / "fixtures"
 UML_FILES = sorted(UML_FIXTURES.glob("*.puml"))

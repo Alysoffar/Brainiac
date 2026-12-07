@@ -1,4 +1,4 @@
-from models.ast_nodes import (
+from Parser.models.ast_nodes import (
     AttributeNode,
     ClassNode,
     DiagramAST,

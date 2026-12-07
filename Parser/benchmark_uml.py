@@ -1,9 +1,9 @@
 import json
 from pathlib import Path
 
-from translator.ir_builder import build_data_model
-from uml.lexer import Lexer
-from uml.parser import Parser
+from Parser.translator.ir_builder import build_data_model
+from Parser.uml.lexer import Lexer
+from Parser.uml.parser import Parser
 
 
 def extract_expected(output_ast: dict) -> tuple[set[str], set[tuple[str, str]], set[tuple[str, str]], int]:

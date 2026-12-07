@@ -1,4 +1,4 @@
-from uml.tokens import Token, TokenType
+from Parser.uml.tokens import Token, TokenType
 
 
 class LexerError(Exception):

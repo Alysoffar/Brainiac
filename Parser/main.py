@@ -1,12 +1,12 @@
 from pathlib import Path
 
-from json_engine.normalizer import normalize_business_ops
-from json_engine.sanitizer import sanitize_json
-from models.ir import DataModelIR, UnifiedIR
-from translator.ir_builder import build_data_model
-from translator.linker import link_ir
-from uml.lexer import Lexer
-from uml.parser import Parser
+from Parser.json_engine.normalizer import normalize_business_ops
+from Parser.json_engine.sanitizer import sanitize_json
+from Parser.models.ir import DataModelIR, UnifiedIR
+from Parser.translator.ir_builder import build_data_model
+from Parser.translator.linker import link_ir
+from Parser.uml.lexer import Lexer
+from Parser.uml.parser import Parser
 
 
 def run_pipeline(

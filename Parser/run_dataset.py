@@ -2,10 +2,10 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from translator.ir_builder import build_data_model
-from translator.linker import link_ir
-from uml.lexer import Lexer
-from uml.parser import Parser
+from Parser.translator.ir_builder import build_data_model
+from Parser.translator.linker import link_ir
+from Parser.uml.lexer import Lexer
+from Parser.uml.parser import Parser
 
 
 def main() -> None:
