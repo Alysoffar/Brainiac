@@ -1,0 +1,40 @@
+@startuml
+' Banking and payment processing domain
+
+interface PaymentProcessor {
+  + authorize(amount: Decimal, currency: String): Boolean
+  + capture(transactionId: String): Boolean
+  + refund(transactionId: String, amount: Decimal): Boolean
+}
+
+class StripeProcessor {
+  - apiKey: String
+  + authorize(amount: Decimal, currency: String): Boolean
+  + capture(transactionId: String): Boolean
+  + refund(transactionId: String, amount: Decimal): Boolean
+}
+
+class BankAccount {
+  - accountNumber: String
+  # balance: Decimal
+  ~ routingCode: String
+  + deposit(amount: Decimal): void
+  + withdraw(amount: Decimal): Boolean
+}
+
+class Transaction {
+  - txId: UUID
+  - amount: Decimal
+  - timestamp: DateTime
+  + validate(): Boolean
+}
+
+class FraudDetector {
+  + scoreRisk(tx: Transaction, account: BankAccount): Float
+}
+
+PaymentProcessor <|.. StripeProcessor
+BankAccount "1" --> "0..*" Transaction : records
+Transaction ..> FraudDetector : checked by
+StripeProcessor ..> Transaction : processes
+@enduml

@@ -1,0 +1,151 @@
+{
+    "company": {
+        "name": "Meridian Health Network",
+        "domain": "healthcare-enterprise"
+    },
+    "roles": [
+        {
+            "name": "Patient",
+            "description": "Books appointments and views personal medical records and invoices"
+        },
+        {
+            "name": "Doctor",
+            "description": "Conducts appointments, diagnoses patients, and writes prescriptions"
+        },
+        {
+            "name": "Nurse",
+            "description": "Records patient vitals and manages ward care"
+        },
+        {
+            "name": "Pharmacist",
+            "description": "Verifies prescriptions and manages medication stock"
+        },
+        {
+            "name": "BillingClerk",
+            "description": "Generates invoices and submits insurance claims"
+        }
+    ],
+    "visibility_policies": [
+        {
+            "entity": "Patient",
+            "field": "dateOfBirth",
+            "sensitivity": "PII",
+            "allowed_roles": [
+                "Patient",
+                "Doctor",
+                "Nurse",
+                "BillingClerk"
+            ]
+        },
+        {
+            "entity": "Patient",
+            "field": "allergies",
+            "sensitivity": "confidential",
+            "allowed_roles": [
+                "Patient",
+                "Doctor",
+                "Nurse",
+                "Pharmacist"
+            ]
+        },
+        {
+            "entity": "MedicalRecord",
+            "field": "diagnosisSummary",
+            "sensitivity": "confidential",
+            "allowed_roles": [
+                "Patient",
+                "Doctor",
+                "Nurse"
+            ]
+        },
+        {
+            "entity": "MedicalStaff",
+            "field": "licenseNumber",
+            "sensitivity": "internal",
+            "allowed_roles": [
+                "Doctor",
+                "Nurse",
+                "Pharmacist"
+            ]
+        },
+        {
+            "entity": "InsuranceClaim",
+            "field": "coveredAmount",
+            "sensitivity": "confidential",
+            "allowed_roles": [
+                "Patient",
+                "BillingClerk"
+            ]
+        }
+    ],
+    "workflows": [
+        {
+            "name": "ClinicalConsultation",
+            "trigger": "Patient checks in for a scheduled appointment",
+            "allowed_roles": [
+                "Doctor",
+                "Nurse"
+            ],
+            "steps": [
+                {
+                    "action": "record_patient_vitals",
+                    "target_entity": "Nurse",
+                    "method": "recordVitals"
+                },
+                {
+                    "action": "create_diagnosis",
+                    "target_entity": "Doctor",
+                    "method": "diagnose"
+                },
+                {
+                    "action": "issue_prescription",
+                    "target_entity": "Doctor",
+                    "method": "prescribe"
+                }
+            ]
+        },
+        {
+            "name": "DispenseMedication",
+            "trigger": "Pharmacist fulfills a doctor's prescription",
+            "allowed_roles": [
+                "Pharmacist"
+            ],
+            "steps": [
+                {
+                    "action": "check_expiration",
+                    "target_entity": "Prescription",
+                    "method": "isExpired"
+                },
+                {
+                    "action": "deduct_inventory",
+                    "target_entity": "Medication",
+                    "method": "deductStock"
+                }
+            ]
+        },
+        {
+            "name": "SettlePatientBilling",
+            "trigger": "Appointment completes and charges are finalized",
+            "allowed_roles": [
+                "BillingClerk"
+            ],
+            "steps": [
+                {
+                    "action": "add_billable_item",
+                    "target_entity": "Invoice",
+                    "method": "addItem"
+                },
+                {
+                    "action": "submit_insurance_claim",
+                    "target_entity": "InsuranceClaim",
+                    "method": "submit"
+                },
+                {
+                    "action": "mark_invoice_paid",
+                    "target_entity": "Invoice",
+                    "method": "markPaid"
+                }
+            ]
+        }
+    ]
+}

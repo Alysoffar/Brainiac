@@ -1,0 +1,89 @@
+{
+    "company": {
+        "name": "NovaCart Commerce",
+        "domain": "e-commerce"
+    },
+    "roles": [
+        {
+            "name": "Customer",
+            "description": "End-user browsing products and placing orders"
+        },
+        {
+            "name": "SupportAgent",
+            "description": "Handles order cancellations and customer inquiries"
+        },
+        {
+            "name": "InventoryManager",
+            "description": "Manages product catalog and stock levels"
+        }
+    ],
+    "visibility_policies": [
+        {
+            "entity": "Customer",
+            "field": "email",
+            "sensitivity": "PII",
+            "allowed_roles": [
+                "Customer",
+                "SupportAgent"
+            ]
+        },
+        {
+            "entity": "Order",
+            "field": "totalAmount",
+            "sensitivity": "confidential",
+            "allowed_roles": [
+                "Customer",
+                "SupportAgent"
+            ]
+        },
+        {
+            "entity": "Product",
+            "field": "stockCount",
+            "sensitivity": "internal",
+            "allowed_roles": [
+                "InventoryManager"
+            ]
+        }
+    ],
+    "workflows": [
+        {
+            "name": "CheckoutOrder",
+            "trigger": "Customer submits shopping cart",
+            "allowed_roles": [
+                "Customer"
+            ],
+            "steps": [
+                {
+                    "action": "reserve_stock",
+                    "target_entity": "Product",
+                    "method": "reserveStock"
+                },
+                {
+                    "action": "create_order",
+                    "target_entity": "Customer",
+                    "method": "placeOrder"
+                },
+                {
+                    "action": "confirm_payment",
+                    "target_entity": "Order",
+                    "method": "confirmPayment"
+                }
+            ]
+        },
+        {
+            "name": "CancelOrder",
+            "trigger": "Customer or support requests cancellation",
+            "allowed_roles": [
+                "Customer",
+                "SupportAgent"
+            ],
+            "steps": [
+                {
+                    "action": "cancel_order",
+                    "target_entity": "Order",
+                    "method": "cancel"
+                }
+            ]
+        }
+    ]
+}

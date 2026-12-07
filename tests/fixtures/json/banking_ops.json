@@ -1,0 +1,107 @@
+{
+    "company": {
+        "name": "VaultLine Financial",
+        "domain": "banking-payments"
+    },
+    "roles": [
+        {
+            "name": "AccountHolder",
+            "description": "Customer initiating deposits, withdrawals, and payments"
+        },
+        {
+            "name": "RiskAnalyst",
+            "description": "Monitors flagged transactions and fraud scores"
+        },
+        {
+            "name": "PaymentAdmin",
+            "description": "Manages payment gateway credentials and refunds"
+        }
+    ],
+    "visibility_policies": [
+        {
+            "entity": "StripeProcessor",
+            "field": "apiKey",
+            "sensitivity": "confidential",
+            "allowed_roles": [
+                "PaymentAdmin"
+            ]
+        },
+        {
+            "entity": "BankAccount",
+            "field": "accountNumber",
+            "sensitivity": "PII",
+            "allowed_roles": [
+                "AccountHolder",
+                "RiskAnalyst"
+            ]
+        },
+        {
+            "entity": "BankAccount",
+            "field": "balance",
+            "sensitivity": "confidential",
+            "allowed_roles": [
+                "AccountHolder",
+                "RiskAnalyst"
+            ]
+        },
+        {
+            "entity": "BankAccount",
+            "field": "routingCode",
+            "sensitivity": "internal",
+            "allowed_roles": [
+                "PaymentAdmin",
+                "RiskAnalyst"
+            ]
+        }
+    ],
+    "workflows": [
+        {
+            "name": "ProcessPayment",
+            "trigger": "Account holder submits a payment transaction",
+            "allowed_roles": [
+                "AccountHolder"
+            ],
+            "steps": [
+                {
+                    "action": "validate_transaction",
+                    "target_entity": "Transaction",
+                    "method": "validate"
+                },
+                {
+                    "action": "evaluate_fraud_risk",
+                    "target_entity": "FraudDetector",
+                    "method": "scoreRisk"
+                },
+                {
+                    "action": "authorize_gateway",
+                    "target_entity": "StripeProcessor",
+                    "method": "authorize"
+                },
+                {
+                    "action": "capture_funds",
+                    "target_entity": "StripeProcessor",
+                    "method": "capture"
+                }
+            ]
+        },
+        {
+            "name": "IssueRefund",
+            "trigger": "Payment admin approves a refund request",
+            "allowed_roles": [
+                "PaymentAdmin"
+            ],
+            "steps": [
+                {
+                    "action": "refund_gateway",
+                    "target_entity": "StripeProcessor",
+                    "method": "refund"
+                },
+                {
+                    "action": "credit_account",
+                    "target_entity": "BankAccount",
+                    "method": "deposit"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,77 @@
+{
+    "company": {
+        "name": "Alexandria Civic Library",
+        "domain": "library-management"
+    },
+    "roles": [
+        {
+            "name": "Member",
+            "description": "Registered library patron borrowing catalog items"
+        },
+        {
+            "name": "Librarian",
+            "description": "Manages checkouts, returns, and late fee assessments"
+        }
+    ],
+    "visibility_policies": [
+        {
+            "entity": "Member",
+            "field": "activeLoans",
+            "sensitivity": "PII",
+            "allowed_roles": [
+                "Member",
+                "Librarian"
+            ]
+        },
+        {
+            "entity": "Loan",
+            "field": "dueDate",
+            "sensitivity": "internal",
+            "allowed_roles": [
+                "Member",
+                "Librarian"
+            ]
+        }
+    ],
+    "workflows": [
+        {
+            "name": "BorrowLibraryItem",
+            "trigger": "Member requests to borrow a book or magazine",
+            "allowed_roles": [
+                "Member",
+                "Librarian"
+            ],
+            "steps": [
+                {
+                    "action": "verify_member_limit",
+                    "target_entity": "Member",
+                    "method": "borrowItem"
+                },
+                {
+                    "action": "checkout_item",
+                    "target_entity": "LibraryItem",
+                    "method": "checkout"
+                }
+            ]
+        },
+        {
+            "name": "ReturnLibraryItem",
+            "trigger": "Member returns a borrowed item at a branch",
+            "allowed_roles": [
+                "Librarian"
+            ],
+            "steps": [
+                {
+                    "action": "calculate_fees",
+                    "target_entity": "Loan",
+                    "method": "calculateLateFee"
+                },
+                {
+                    "action": "mark_returned",
+                    "target_entity": "LibraryItem",
+                    "method": "returnItem"
+                }
+            ]
+        }
+    ]
+}

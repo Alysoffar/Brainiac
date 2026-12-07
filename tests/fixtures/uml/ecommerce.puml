@@ -1,0 +1,44 @@
+@startuml
+' E-Commerce core domain model
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  CANCELLED
+}
+
+class Customer {
+  - customerId: UUID
+  - email: String
+  + name: String
+  + placeOrder(cart: ShoppingCart): Order
+}
+
+class ShoppingCart {
+  - cartId: UUID
+  - items: List<CartItem>
+  + addItem(product: Product, qty: Int): void
+  + calculateTotal(): Decimal
+}
+
+class Order {
+  - orderId: UUID
+  - status: OrderStatus
+  - totalAmount: Decimal
+  + confirmPayment(): Boolean
+  + cancel(): void
+}
+
+class Product {
+  - sku: String
+  + title: String
+  + price: Decimal
+  - stockCount: Int
+  + reserveStock(qty: Int): Boolean
+}
+
+Customer "1" --> "0..*" Order : places
+Customer "1" *-- "1" ShoppingCart : owns
+Order "1" *-- "1..*" Product : contains
+@enduml

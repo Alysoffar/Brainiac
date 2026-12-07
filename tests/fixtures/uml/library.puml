@@ -1,0 +1,43 @@
+@startuml
+' Library catalog and borrowing system
+
+abstract class LibraryItem {
+  # itemId: String
+  # title: String
+  # isAvailable: Boolean
+  + checkout(member: Member): Loan
+  + returnItem(): void
+}
+
+class Book {
+  - isbn: String
+  - author: String
+  + getSummary(): String
+}
+
+class Magazine {
+  - issueNumber: Int
+  - publisher: String
+}
+
+class Member {
+  - memberId: UUID
+  + fullName: String
+  - activeLoans: List<Loan>
+  + borrowItem(item: LibraryItem): Boolean
+}
+
+class Loan {
+  - loanId: UUID
+  - dueDate: Date
+  + calculateLateFee(): Decimal
+}
+
+class LibraryBranch
+
+LibraryItem <|-- Book
+LibraryItem <|-- Magazine
+LibraryBranch "1" o-- "0..*" LibraryItem : holds
+Member "1" --> "0..5" Loan : has
+Loan "1" --> "1" LibraryItem : tracks
+@enduml
