@@ -1,4 +1,9 @@
+import sys
 from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from Parser.json_engine.normalizer import normalize_business_ops
 from Parser.json_engine.sanitizer import sanitize_json
@@ -36,9 +41,10 @@ def run_pipeline(
 
 
 def main() -> None:
-    uml_dir = Path("tests/fixtures/uml")
-    json_dir = Path("tests/fixtures/json")
-    output_dir = Path("output")
+    parser_dir = Path(__file__).resolve().parent
+    uml_dir = parser_dir / "tests" / "fixtures" / "uml"
+    json_dir = parser_dir / "tests" / "fixtures" / "json"
+    output_dir = parser_dir / "output"
     output_dir.mkdir(exist_ok=True)
 
     # Collect domain stems from both folders
