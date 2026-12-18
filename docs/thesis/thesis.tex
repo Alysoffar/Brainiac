@@ -1,0 +1,2039 @@
+\documentclass[11pt,a4paper,oneside]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{etoolbox}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\setstretch{1.15}
+\setlist{nosep}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.25em}
+\renewcommand{\arraystretch}{1.1}
+\AtBeginEnvironment{longtable}{\small}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\systemname}{Trusted Brainiac}
+\newcommand{\mas}{multi-agent system}
+\newcommand{\metamodel}{canonical domain metamodel}
+
+\lstdefinestyle{json}{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  keepspaces=true,
+  showstringspaces=false,
+  columns=fullflexible
+}
+
+\hypersetup{
+  pdftitle={Trusted Brainiac: Automated Domain-to-Agent Generation and Secure Orchestration},
+  pdfauthor={Aly Soffar, Seif Eldein Mohamed, Yassin Shehab, Ahmed Hady, Ziad Emad}
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \small
+  \vspace*{0.25in}
+  \IfFileExists{res/aast_logo.jpg}
+    {\includegraphics[width=1.55in]{res/aast_logo.jpg}\par\vspace{0.2in}}
+    {\IfFileExists{docs/thesis/res/aast_logo.jpg}
+      {\includegraphics[width=1.55in]{docs/thesis/res/aast_logo.jpg}\par\vspace{0.2in}}
+      {\vspace{0.2in}}}
+  {\Large Arab Academy for Science, Technology and Maritime Transport\par}
+  \vspace{0.1in}
+  {\normalsize College of Computing and Information Technology\par}
+  \vspace{0.4in}
+  {\huge\bfseries Trusted Brainiac\par}
+  \vspace{0.15in}
+  {\Large Automated Domain-to-Agent Generation and Secure Multi-Agent Orchestration\par}
+  \vspace{0.2in}
+  {\normalsize Graduation Project Thesis\par}
+  \vspace{0.1in}
+  A thesis submitted in partial fulfillment of the requirements for the
+  Bachelor's degree in Computing and Information Technology
+  \vspace{0.3in}
+
+  \begin{tabular}{ll}
+    \textbf{Aly Soffar} & Computer Science \\
+    \textbf{Seif Eldein Mohamed} & Computer Science \\
+    \textbf{Yassin Ibrahim} & Computer Science \\
+    \textbf{Ahmed Hady} & Cybersecurity \\
+    \textbf{Ziad Emad} & Computer Science
+  \end{tabular}
+
+  \vspace{0.25in}
+  \textbf{Supervisors}\\
+  Dr. Ayman Adel\\
+  Dr. Yassmine Nagi
+
+  \vfill
+  Alexandria, \textcolor{red}{\textbf{2027}}\\
+\end{titlepage}
+
+\pagenumbering{roman}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Enterprise multi-agent systems are commonly assembled from manually configured
+agent roles, prompts, tool schemas, and workflow graphs. Commercial agent
+builders typically connect natural-language instructions to existing APIs and
+metadata, while research on automated agent design often searches over
+executable code. Neither approach directly addresses the governed compilation
+of a business domain into a reviewable domain model and then into deployable
+agent contracts.
+
+This thesis proposes \systemname, a platform for automated domain-to-agent
+generation and secure multi-agent orchestration. Its design has three
+platform-level pillars: a dual front end for conversational requirements and
+visual UML/ERD modeling; a model-agnostic Secure Gateway for privacy controls,
+hybrid model routing, and tool validation; and an AI Design Agent that
+generates declarative, versioned agent manifests from a validated
+\metamodel. The proposed compilation process separates model generation,
+deterministic verification with human review, and manifest generation.
+
+The generated agents are intended to operate within a five-layer,
+defense-in-depth runtime architecture covering perimeter controls, routing,
+supervision, tool gates, and consensus. The runtime design includes mandatory
+enforcement-agent pairing for functional agents, signed interaction traces,
+pre-execution tool inspection, and approval for high-impact actions. These
+are architectural requirements and hypotheses, not experimentally established
+security guarantees. A targeted literature review identifies related work in
+automated agent design, model-driven engineering, tool protocols, and
+multi-agent security. It finds no direct empirical comparison of
+domain-model-first and metadata-first agent generation. The thesis therefore
+proposes a prototype evaluation using model fidelity, schema validity,
+tool-binding correctness, traceability, repair effort, and architect review
+time.
+
+\textbf{Keywords:} multi-agent systems, automated agent design, model-driven
+engineering, UML, ERD, agent manifests, MCP, security, orchestration.
+
+\chapter*{Acknowledgment}
+\addcontentsline{toc}{chapter}{Acknowledgment}
+The authors thank Dr. Ayman Adel and Dr. Yassmine Nagi for their supervision
+and guidance throughout the project.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{longtable}{p{0.19\textwidth}p{0.73\textwidth}}
+\toprule
+\textbf{Abbreviation} & \textbf{Definition}\\
+\midrule
+ADAS & Automated Design of Agentic Systems\\
+A2A & Agent2Agent protocol\\
+API & Application Programming Interface\\
+BPD & Node Contribution Backpropagation\\
+ERD & Entity-Relationship Diagram\\
+HITL & Human-in-the-loop\\
+LLM & Large Language Model\\
+MAS & Multi-Agent System\\
+MCP & Model Context Protocol\\
+MDE & Model-Driven Engineering\\
+PII & Personally Identifiable Information\\
+RBAC & Role-Based Access Control\\
+RAG & Retrieval-Augmented Generation\\
+SLM & Small Language Model\\
+UML & Unified Modeling Language\\
+\bottomrule
+\end{longtable}
+
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction}
+
+\section{Motivation}
+Organizations increasingly use language models to automate analysis,
+information retrieval, software tasks, and interactions with business
+systems. A single model can be effective for bounded tasks, but complex
+workflows often need multiple specialized agents, tools, and shared state.
+Those systems add coordination and governance challenges: messages can carry
+misleading instructions between agents, tool access can exceed the intended
+scope, and failures can propagate through a workflow. Recent studies of
+multi-agent failures report that system design and verification contribute
+materially to failures, rather than attributing them solely to model
+capability \cite{cemri2025mast}.
+
+At the same time, constructing a new agent team remains labor-intensive.
+Engineers commonly define roles, prompts, tools, and routing logic by hand.
+Commercial builders are often coupled to an existing vendor data model, while
+academic automated-design approaches frequently generate or optimize code.
+For a new enterprise domain, stakeholders need an inspectable way to translate
+business requirements into domain entities, relationships, and governed
+agent capabilities.
+
+The project scope and architecture are grounded in the team's market and
+literature review and its operational architecture specification
+\cite{teamReview,teamArchitecture}.
+
+\section{Problem Statement}
+There is no established, empirically validated pipeline that takes business
+requirements or existing enterprise metadata, produces a verified domain
+model, and compiles that model into secure, interoperable, and auditable
+multi-agent contracts. Direct generation from free-form text risks
+inconsistent entities and relationships. Direct code generation complicates
+review and governance. Existing metadata can enable integration but may not
+provide a suitable canonical model for greenfield domains.
+
+\section{Objectives}
+The aim is to design and prototype a domain-to-agent platform whose
+generation process is inspectable and whose runtime applies explicit security
+and orchestration controls.
+
+\begin{enumerate}
+  \item Define a canonical textual metamodel that can represent a domain,
+        relationships, constraints, and provenance.
+  \item Specify a dual front end that supports natural-language requirements,
+        clarifying questions, and visual UML/ERD review.
+  \item Design a Secure Gateway for privacy handling, provider-neutral model
+        access, hybrid routing, and tool-schema validation.
+  \item Define a staged AI Design Agent that generates, validates, and
+        compiles models into declarative agent manifests.
+  \item Integrate the generation pipeline with a five-layer runtime security
+        architecture and explicit agent/tool governance.
+  \item Propose measurable evaluation criteria and a prototype study that
+        compares the staged pipeline with a single-agent baseline.
+\end{enumerate}
+
+\section{Problem Complexity}
+The project combines requirements engineering, model-driven development,
+distributed orchestration, security, and user-interface design. Its central
+technical challenge is preserving meaning and traceability across several
+representations: business prose, a domain model, agent capabilities, tool
+schemas, and runtime traces. The system also spans conflicting concerns:
+human-readable modeling must coexist with machine validation; flexible
+agent collaboration must remain within fixed authorization boundaries; and
+resilient workflows must not repeat unsafe state-changing actions.
+
+\section{Constraints}
+The thesis specifies a proposed architecture and evaluation plan. It does
+not claim measured improvements in model accuracy, latency, cost, or security.
+The market and literature survey is a targeted narrative review rather than
+a systematic review. Some claims in the source survey and architecture
+specification are identified there as unverified, based on preprints, or
+based on industry practice; they are treated accordingly here. Product
+capabilities may change and should be checked against current vendor
+documentation before implementation.
+
+The proposed deployment scope includes cloud-hosted and on-premise or VPC
+components. A hybrid deployment is considered: a local gateway can sanitize
+and route data to either local open-weight models or approved hosted models.
+This thesis does not prescribe a particular model provider, guarantee that
+PII scrubbing prevents all disclosure, or treat an LLM-based verifier as a
+substitute for deterministic validation or human approval.
+
+Other design constraints include:
+\begin{itemize}
+  \item \textbf{Security:} access is least-privilege; tool calls and
+        persistent changes require policy checks appropriate to their impact.
+  \item \textbf{Interoperability:} domain models and agent contracts should
+        use documented, versioned formats rather than provider-specific
+        executable code.
+  \item \textbf{Privacy:} client data should remain tenant-controlled where
+        possible; any external model call must pass through an approved
+        gateway policy.
+  \item \textbf{Auditability:} generated manifests and important runtime
+        transitions must be versioned and traceable.
+  \item \textbf{Feasibility:} performance, model quality, and operational
+        readiness remain to be measured in a prototype.
+\end{itemize}
+
+\section{Standards}
+The project uses the following standards and guidance as design references.
+This alignment describes how the thesis is organized and does not claim
+formal certification or complete conformance.
+
+\begin{longtable}{p{0.31\textwidth}p{0.59\textwidth}}
+\caption{Standards and their application in the thesis}\label{tab:standards}\\
+\toprule
+\textbf{Standard or guidance} & \textbf{Application}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Standard or guidance} & \textbf{Application}\\
+\midrule
+\endhead
+IEEE 12207 & Lifecycle framing for requirements, design, implementation planning, and verification activities.\\
+IEEE 830 & Legacy SRS organization used for Appendix A, following the project template.\\
+Unified Modeling Language (UML) & Use-case and design views in Chapters 4 and 5.\\
+JSON Schema and versioned API contracts & Proposed deterministic validation of manifests, tool inputs, and exchanged artifacts.\\
+OWASP Top 10 for Agentic Applications & Threat vocabulary used to organize agentic security considerations in the analysis.\\
+\bottomrule
+\end{longtable}
+
+\section{Feasibility Study and Business Canvas}
+The proposed system is technically feasible as a staged prototype because
+its core artifacts are declarative and can be validated independently of
+model inference. A single-host container deployment with a quantized local
+model and an optional approved hosted-model adapter is sufficient to test
+the modeling and validation path. Production-scale concurrency and the
+proposed latency targets remain unverified and are outside the prototype's
+demonstrated capability.
+
+The economic case is conditional rather than established: the prototype
+can use existing development hardware and open-source components, while
+production operation would add model inference, GPU capacity, security
+services, and operational support costs. Operational feasibility depends
+on organizations providing domain reviewers, approved source metadata,
+integration owners, and a process for reviewing and signing manifests.
+The Business Model Canvas below is a project-planning view, not a claim
+that a commercial business has been launched.
+
+\begin{longtable}{p{0.22\textwidth}p{0.68\textwidth}}
+\caption{Project Business Model Canvas}\label{tab:business-canvas}\\
+\toprule
+\textbf{Canvas block} & \textbf{Project concept}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Canvas block} & \textbf{Project concept}\\
+\midrule
+\endhead
+Customer segments & Organizations seeking governed automation; domain experts, enterprise architects, security reviewers, and platform operators.\\
+Value proposition & Convert business requirements or approved metadata into a reviewable domain model and governed agent contracts with traceability and controlled execution.\\
+Channels & Web-based authoring and administrative interfaces, secure gateway APIs, and organization-managed deployment environments.\\
+Customer relationships & Guided domain modeling, human review and approval, and operator-managed integration and support.\\
+Key activities & Requirements clarification, model generation and validation, manifest compilation, runtime orchestration, security review, and evaluation.\\
+Key resources & Canonical metamodel, validated manifests, model and tool adapters, security controls, compute infrastructure, and domain expertise.\\
+Key partners & Client domain and security teams, model providers where approved, infrastructure operators, and maintainers of interoperable protocols.\\
+Cost structure & Development and maintenance, model inference, compute and storage, security operations, and integration and review effort.\\
+Revenue or sustainability & Not established by this academic project; possible future licensing or managed-service models require separate validation.\\
+\bottomrule
+\end{longtable}
+
+\section{Thesis Organization}
+Chapter 2 introduces the technical foundations. Chapter 3 analyzes related
+research and similar systems. Chapter 4 presents system analysis,
+requirements, use cases, and the threat model. Chapter 5 presents the
+design alternatives, iterative design process, architecture, diagrams, and
+technology choices. Appendix A contains the Software Requirements
+Specification.
+
+\chapter{Background}
+
+\section{Introduction}
+This chapter introduces the concepts needed to understand the proposed
+system: multi-agent orchestration, automated agent design, model-driven
+engineering, agent and tool contracts, agentic security, privacy, and
+evaluation.
+
+\section{Multi-Agent Systems and Orchestration}
+A MAS is a collection of agents that exchange messages or delegate tasks to
+achieve a larger objective. Common topologies include peer-to-peer, supervisor
+and worker, hierarchical trees, and shared-context or group-chat designs.
+Each topology trades off communication overhead, coordination authority,
+resilience, and the risk that a compromised component can influence others.
+Static topologies are easier to inspect; dynamic topologies can adapt but
+require stronger runtime controls and traceability. Graph-based topology
+generation is one example of this dynamic-design direction
+\cite{jiang2025gtd}.
+
+An orchestrator decomposes work, selects agents or tools, manages handoffs,
+and decides when a task is complete. These decisions can be implemented as
+code, graph configuration, or declarative metadata. Whatever the form,
+permissions and state transitions should be enforced outside untrusted
+natural-language instructions.
+
+\section{Automated Agent Design}
+Automated Design of Agentic Systems explores using a meta-agent to search
+over agent configurations or implementations. ADAS and AFlow demonstrate
+automated exploration of agents or workflow graphs against task feedback
+\cite{hu2025adas,zhang2025aflow}. Their results motivate automated topology
+design, but benchmark optimization and code generation do not by themselves
+solve enterprise governance, domain correctness, or production
+authorization.
+
+\section{Model-Driven Engineering and Domain Models}
+MDE treats models as first-class artifacts from which software structures
+can be derived and checked \cite{schmidt2006mde,brambilla2017mde}. In this
+project, the domain model captures entities, attributes, relationships,
+constraints, and provenance. UML class diagrams and ERDs provide visual
+representations, while a textual JSON or XML metamodel serves as the
+machine-readable source of truth.
+
+The metamodel is deliberately distinct from an agent manifest. It describes
+the business domain; a manifest describes an agent's identity, capabilities,
+permissions, tools, and interaction contract. Separating them allows
+domain-level review before agents are generated and keeps runtime
+interoperability concerns out of the domain schema.
+
+\section{Agent Contracts and Tool Protocols}
+An agent contract can declare identity, endpoint, capabilities, input and
+output formats, and security requirements. The A2A protocol provides an
+agent-card concept for discovery and capability negotiation
+\cite{a2aspec2026}. MCP standardizes connections between model applications
+and tools, resources, and prompts \cite{anthropic2024mcp}. Tool descriptions
+and schemas are part of the security boundary: inaccurate or malicious
+metadata can mislead a model or expose unsafe operations
+\cite{narajala2025mcp,li2025mcp,huang2026mcp}.
+
+\section{Security for Agentic Workflows}
+Agentic security must consider more than prompt filtering. Threats can enter
+through external content, authorized users, compromised agents, or the
+infrastructure and supply chain. They can propagate through admission
+controls, inter-agent messages, shared memory, delegation, decision
+aggregation, and runtime monitoring. Potential outcomes include goal
+hijacking, privilege abuse, execution of unsafe actions, cascading
+disruption, and data exposure. The OWASP Agentic Applications Top 10 offers
+a relevant risk vocabulary, but mapping a risk to a control does not by
+itself prove mitigation effectiveness. Open safeguard architectures such
+as LlamaFirewall are relevant examples of layered controls
+\cite{meta2025firewall,owasp2025agentic}.
+
+\section{Privacy, Reliability, and Evaluation}
+Retrieval-based grounding keeps client knowledge in controlled data stores
+rather than necessarily encoding it in shared model weights
+\cite{lewis2020rag}. LoRA provides a parameter-efficient adaptation
+mechanism, but tenant-specific tuning still requires governance and
+evaluation \cite{hu2022lora}. Training-data extraction research illustrates
+why sensitive training data should not be assumed private simply because it
+is used by a model \cite{carlini2021extraction}.
+
+Reliable workflows need explicit completion criteria, durable state,
+bounded retries, human escalation, and checks at meaningful state changes.
+Evaluation should measure structural fidelity, executable or schema
+validity, traceability, tool-boundary correctness, and human review effort,
+not only task success.
+
+\section{Summary}
+The proposed platform combines MDE's inspectable model artifacts with
+agent-oriented contracts and runtime controls. The following chapter
+reviews evidence for these choices and identifies where direct evidence
+remains absent.
+
+\chapter{Related Work and Similar Systems}
+
+\section{Introduction}
+This chapter synthesizes the targeted narrative review supplied with the
+project. The review considered work from 2023--2026 on LLM-based multi-agent
+systems, automated agent or workflow design, LLM-assisted MDE, tool binding,
+and agent security. It is not a PRISMA-style systematic review. Claims and
+figures are qualified where the source review marked them as unverified,
+preprint-only, or model-dependent. Accordingly, numerical results below
+are reported as findings of the cited studies, not as expected results for
+\systemname.
+
+\begin{longtable}{p{0.08\textwidth}p{0.7\textwidth}p{0.08\textwidth}}
+\caption{Research questions guiding the review}\label{tab:research-questions}\\
+\toprule
+\textbf{ID} & \textbf{Question} & \textbf{Theme}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Question} & \textbf{Theme}\\
+\midrule
+\endhead
+RQ1 & Should a domain model or raw metadata be the starting point for agent generation? & C, D\\
+RQ2 & Can agent architecture be generated dynamically from business requirements? & A, B\\
+RQ3 & How can agent schemas be derived systematically from domain models? & C, E\\
+RQ4 & Can a dedicated design agent configure and connect domain agents? & A, B, E\\
+RQ5 & How should design-time artifacts be kept consistent with deployed agents? & E\\
+RQ6 & How can client data be used while respecting privacy requirements? & F\\
+RQ7 & How can generated agents integrate with broken or mature enterprise workflows? & G\\
+RQ8 & How should generated systems be evaluated? & H\\
+\bottomrule
+\end{longtable}
+
+\section{Related Work}
+
+\subsection{Automated Agent and Team Generation}
+ADAS uses a meta-agent search process to create agents in code, while AFlow
+searches over code-represented workflow graphs using execution feedback
+\cite{hu2025adas,zhang2025aflow}. AutoAgents and AgentVerse investigate
+dynamic agent composition and role assignment
+\cite{chen2024autoagents,chen2023agentverse}. Together, this work supports
+the feasibility of automating parts of role and topology design. However,
+the reviewed approaches depend on task benchmarks or evaluation signals,
+and most do not begin with a validated enterprise domain model. Code-space
+search also raises auditability and deployment-control concerns.
+
+\subsection{Artifact-Mediated Agent Workflows}
+MetaGPT uses role-specific procedures and intermediate artifacts, including
+design documents, before code generation; ChatDev organizes work into
+phase-gated interactions \cite{hong2024metagpt,qian2024chatdev}. These
+approaches support structured exchanges over unrestricted agent chat.
+Nevertheless, artifacts can still contain errors, and downstream
+LLM-based review is not equivalent to deterministic validation. The
+\systemname design therefore adopts typed intermediate artifacts and
+explicit verification gates, rather than treating agent agreement as proof
+of correctness.
+
+\subsection{Natural Language to UML and Model-Driven Engineering}
+Comparative work on LLM domain modeling reports promise but identifies
+relationship inference and recall as difficult areas
+\cite{chen2023domainmodel}. NOMAD investigates specialized agents for
+entity extraction, relationship classification, and diagram synthesis
+\cite{giannouris2025nomad}. RADIANT/MALCOM presents a staged,
+model-driven generation process with checking, repair, and traceability
+\cite{wei2026radiant}. The source review reports improvements in syntactic
+and model conformance measures for some tested models, while semantic
+gains varied by model. Its inputs were engineered requirements rather
+than unrestricted business prose; the results should not be generalized
+without replication.
+
+This body of work motivates a staged pipeline but leaves an important gap:
+the reviewed studies do not establish that a validated UML/ERD model can
+be compiled into governed production agent manifests with correct
+permissions and tool bindings.
+
+\subsection{Metadata-First and Model-First Design}
+Commercial products commonly connect agents to existing APIs, database
+schemas, or platform metadata. This can shorten integration when a
+well-formed enterprise model already exists. Model-first design offers
+inspectability, traceability, and a review point before agent
+instantiation. The review found no direct empirical comparison of these
+strategies for agent generation.
+
+The project resolves an apparent tension between the two supplied
+architecture documents by treating them as different modeling layers.
+For business meaning, a canonical domain metamodel is the source of truth:
+greenfield requirements are converted to a model, while brownfield API or
+database metadata can be reverse-engineered into that same model. For
+runtime interoperability, declarative A2A-style agent cards and MCP
+schemas are the primary contracts. UML/ERD views and relational records
+then provide verification, persistence, and audit support. This
+distinction retains the literature review's domain-model-first pipeline
+and the architecture specification's metadata-first runtime contracts.
+
+\subsection{Agent Manifests, Tool Binding, and Security}
+The MCP ecosystem and related security analyses highlight risks such as
+tool-description poisoning, server spoofing, and weak auditability
+\cite{anthropic2024mcp,narajala2025mcp,li2025mcp,huang2026mcp}. A
+declarative manifest with explicit tool allowlists is therefore preferable
+to unconstrained runtime code generation for the initial platform.
+Manifests should be versioned, validated, signed where the deployment
+requires it, and promoted unchanged between test and production.
+
+\subsection{Privacy and Client-Specific Grounding}
+The reviewed literature supports keeping client knowledge in tenant-held
+retrieval stores and considering local or open-weight models for suitable
+stages. The reviewed evidence does not establish a universal best model
+routing policy, nor does it validate federated learning for this project.
+Client-specific training is consequently treated as optional; the
+baseline design uses retrieval and configuration behind the Secure
+Gateway. PII scrubbing and local routing are defense-in-depth measures,
+not guarantees against disclosure.
+
+\subsection{Resilience and Human Oversight}
+The MAST study provides an empirical taxonomy of multi-agent failure modes
+and emphasizes system-design failures, including weak verification and
+coordination \cite{cemri2025mast}. RADIANT contributes a retry-capped,
+check-and-repair pattern for formal artifacts \cite{wei2026radiant}.
+Human review, durable checkpoints, explicit stage contracts, bounded
+repair, and deterministic checks are therefore included in the proposed
+pipeline. Circuit breakers, dead-letter queues, idle watchdogs, and RPA
+fallback are operational engineering patterns; their inclusion here is a
+design recommendation, not a result established by the reviewed academic
+studies.
+
+\subsection{Evaluation Practices}
+Agent-design studies often evaluate task success on benchmarks. For this
+project, task success alone would not reveal whether the generated domain
+model is structurally correct, whether tool permissions match the
+intended business role, or whether artifacts remain traceable. We propose
+additional measures: entity and relationship precision/recall/F1,
+manifest validation, tool-binding correctness, mapping coverage,
+repair iterations, and architect review time. These measures are
+proposals to be refined with domain experts.
+
+\section{Similar Systems}
+The market survey compares enterprise orchestrators, code-first
+frameworks, and visual builders. Products such as Microsoft Copilot
+Studio, Salesforce Agentforce, and Amazon Bedrock Agents generally
+connect agent behavior to existing platform data and APIs. Frameworks
+such as LangGraph support explicit workflow construction, while visual
+builders expose execution graphs. These categories provide useful
+baselines, but the reviewed survey found no native two-stage workflow
+that first produces and validates a domain model and then compiles it
+into governed agent manifests. Commercial capability descriptions are
+time-sensitive; this comparison is based on the supplied survey
+\cite{teamReview} and is not an independent vendor audit.
+
+\begin{longtable}{p{0.13\textwidth}p{0.31\textwidth}p{0.19\textwidth}p{0.21\textwidth}}
+\caption{Representative similar systems and their characteristics}\label{tab:similar-systems}\\
+\toprule
+\textbf{System} & \textbf{Inputs, outputs, and technology} & \textbf{Advantages} & \textbf{Limitations and results}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{System} & \textbf{Inputs, outputs, and technology} & \textbf{Advantages} & \textbf{Limitations and results}\\
+\midrule
+\endhead
+Microsoft Copilot Studio & Natural-language instructions, connectors, and enterprise data produce conversational agents and configured actions; low-code Microsoft platform integration. & Accessible authoring and integration with Microsoft services. & Tied to its platform abstractions; the reviewed survey reports no validated domain-model-to-agent-manifest pipeline or comparable independent result.\\
+Salesforce Agentforce & Salesforce data, agent instructions, and configured actions produce CRM-oriented agent workflows; uses Salesforce platform metadata and workflow services. & Close integration with CRM records and business workflows. & Most suitable to Salesforce-centered domains; the reviewed survey does not report automatic canonical domain modeling or cross-platform results.\\
+Amazon Bedrock Agents & Natural-language instructions, action groups, and knowledge bases produce orchestrated model/tool actions; uses AWS-hosted models and AWS service integrations. & Managed model and infrastructure choices within AWS. & Requires AWS-specific configuration and integration; no directly comparable domain-to-manifest evaluation was identified in the survey.\\
+LangGraph & Developer-defined nodes, state, edges, and tools produce executable stateful workflows; graph-based framework with checkpointing options. & Explicit workflow control and customization. & Requires developers to define the graph and contracts; it does not itself generate a verified business-domain model.\\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{p{0.18\textwidth}p{0.23\textwidth}p{0.23\textwidth}p{0.18\textwidth}}
+\caption{Comparative synthesis of relevant approaches}\label{tab:comparative-synthesis}\\
+\toprule
+\textbf{Approach} & \textbf{Input and intermediate artifact} & \textbf{Output and validation} & \textbf{Relevance / limitation}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Approach} & \textbf{Input and intermediate artifact} & \textbf{Output and validation} & \textbf{Relevance / limitation}\\
+\midrule
+\endhead
+ADAS & Task and benchmark; archive of agent designs & Agent code; benchmark feedback & Design-search precedent; code generation and scorer dependence\\
+AFlow & Task dataset; code-represented workflow graph & Workflow code; execution feedback & Possible later optimizer; not a domain-model compiler\\
+MetaGPT & Software requirement; structured artifacts & Software repository; executable feedback & Supports artifact-mediated stages; output is software code\\
+NOMAD & Natural-language requirements; entities and relationships & UML class diagram; reference comparison & Related to domain extraction; evidence is preprint and case-study scale\\
+RADIANT & Engineered requirement model; model and trace artifacts & Conformant models and state machines; deterministic checks & Closest staged MDE analogue; semantic results are model-dependent\\
+Commercial builders & Prompts and existing schemas/APIs & Agent configurations and platform controls & Integration baseline; not a validated domain-to-manifest pipeline\\
+\systemname & Business text and clarifying answers, or brownfield metadata; canonical metamodel & Declarative agent manifests; deterministic checks and human review & Proposed approach; requires prototype evaluation\\
+\bottomrule
+\end{longtable}
+
+\section{Research Gaps}
+\begin{longtable}{p{0.08\textwidth}p{0.69\textwidth}p{0.13\textwidth}}
+\caption{Research gaps motivating the project}\label{tab:gaps}\\
+\toprule
+\textbf{ID} & \textbf{Gap} & \textbf{Implication}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Gap} & \textbf{Implication}\\
+\midrule
+\endhead
+G1 & No peer-reviewed work in the reviewed set compiles a validated UML/ERD domain model into governed agent manifests. & Central hypothesis\\
+G2 & No direct empirical comparison of metadata-first and diagram/model-first agent generation was found. & Compare approaches\\
+G3 & Bidirectional propagation between visual edits and generated agents remains unresolved. & Preserve one canonical store\\
+G4 & Model quality and local-versus-cloud routing benefits vary by model and task. & Revalidate per model\\
+G5 & Evidence is limited on whether design-time agents remain identical to production agents. & Version and promote manifests\\
+G6 & Tool metadata poisoning threatens declarative tool binding. & Validate and allowlist tools\\
+G7 & No established benchmark measures business-description-to-agent-manifest fidelity. & Define evaluation metrics\\
+G8 & Resilience research does not fully cover legacy enterprise integration. & Test representative workflows\\
+\bottomrule
+\end{longtable}
+
+\section{Summary}
+Research supports structured intermediate artifacts, automated role and
+workflow design, and deterministic model validation, but does not directly
+prove the central domain-model-to-agent-manifest claim. The project is
+therefore positioned as a testable design hypothesis. The next chapter
+turns these gaps into system requirements and threat assumptions.
+
+\chapter{Analysis}
+
+\section{Introduction}
+This chapter defines the intended graduation-project platform's
+requirements, use cases, and threat assumptions. The requirements below
+reflect the proposed system scope.
+Priorities follow the project specification: P0 denotes a mandatory
+capability and P1 a high-priority capability. Quantitative targets are
+design objectives to be verified on a prototype, not reported results.
+
+\subsection{System Context and Stakeholders}
+The platform serves enterprise architects and domain experts who define
+requirements; developers and platform operators who manage integrations;
+security reviewers who approve policies; and end users whose requests are
+processed by deployed agents. The platform is not an autonomous authority
+to change client systems: high-impact actions must be governed by
+explicit authorization and applicable human approval.
+
+\section{Functional Requirements}
+\begin{longtable}{p{0.19\textwidth}p{0.73\textwidth}}
+\caption{Functional requirements}\label{tab:functional-requirements}\\
+\toprule
+\textbf{IDs / priority} & \textbf{System requirement}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{IDs / priority} & \textbf{System requirement}\\
+\midrule
+\endhead
+FR-DHM-01--09 (P0) & Maintain a typed execution-state envelope; project only the verified context required by each holon; implement swarm, adversarial-triad, and sequential-DAG holons; validate and bound egress artifacts; route all holon communication through the meta-router; allocate specialist workers from a pool; keep coordinators free of tool credentials.\\
+FR-RTR-01--04 (P0) & Use constant-time trap-table routing for deterministic signals and utility-based routing for ambiguous states; penalize repeated state/topology cycles; select model tiers by task and monitor handoff drift.\\
+FR-RTR-05--06 (P1) & Support parallel proposals, uncertainty and conflict checks, bounded negotiation, weighted decision fusion, and post-execution memory, knowledge, and policy updates.\\
+FR-BOOT-01--06 (P0) & Admit agents only from a validated, signed manifest through a four-phase process: compile a signed persona, sanitize retrieved memory, mint ephemeral identity and scoped capability, and pass an adversarial canary/schema check. Prefix-cache loading is a performance optimization, not an admission bypass.\\
+FR-COM-01--03 (P0) & Authenticate signed agent cards and messages, reject replayed or invalid payloads, attenuate delegated capabilities, and expose tools only through scoped ephemeral RPC contexts.\\
+FR-COM-04 (P1) & Use asynchronous event messaging with trace metadata, backpressure, and load rebalancing.\\
+FR-SEC-01--12 (P0) & Maintain advisory trust and contribution signals; require paired sentinel checks; inspect tool actions before execution; contain suspicious agents through four staged kill-switch tiers and compensating transactions; require consensus and, where appropriate, human approval; route all mutations through a deterministic fail-closed Action Gateway and all memory access through a verified broker.\\
+FR-ING-01--04, 06--10 (P0) & Screen structured and unstructured organizational inputs in a credential-free quarantine; extract typed, taint-labeled data and domain knowledge; support phased JSON then UML/ERD ingestion; synthesize role blueprints and a dynamic topology; deterministically validate it, obtain architect approval, and sign the immutable manifest before deployment.\\
+FR-ING-05 (P1) & Dynamically allocate, spawn, or hibernate coordinators, workers, and sentinels in response to event complexity, uncertainty, and queue depth.\\
+FR-SIM-01--04 (P1) & Keep the engine domain-agnostic, support work-environment and targeted-event simulations, provide a Smart College Campus reference case, isolate conversational personas from state-changing execution, and support controlled testing with untrusted artifacts.\\
+FR-GWY-01--06 (P0) & Provide separate administrator and scoped-user interfaces; authenticate with mTLS, OIDC, MFA, and RBAC; expose a single secure gateway; forbid direct runtime paths around guardrails; route design-time requests to the design agent; and deliver authenticated emergency kill signals directly to the control path.\\
+FR-SSS-01--08 (P0) & Isolate key management, policy decisions, token issuance and revocation, tamper-evident audit, supply-chain records, authoritative system-of-record access, independent monitor evidence, and shared security services from agent workloads.\\
+\bottomrule
+\end{longtable}
+
+\section{Non-functional Requirements}
+\begin{longtable}{p{0.12\textwidth}p{0.78\textwidth}}
+\caption{Non-functional requirements}\label{tab:nfr}\\
+\toprule
+\textbf{ID} & \textbf{Requirement}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requirement}\\
+\midrule
+\endhead
+NFR-PERF-01 & Input screening shall add less than 25 ms p95 latency per inbound request.\\
+NFR-PERF-02 & Four-phase agent cold start, including sanitized hydration, key minting, and canary test, shall complete within the specified 180--200 ms target with prefix-cache preloading.\\
+NFR-PERF-03 & Deterministic trap-table routing shall run in O(1), under 2 ms, and without LLM inference.\\
+NFR-PERF-04 & 7B/8B worker models shall target time-to-first-token below 200 ms under normal load.\\
+NFR-PERF-05 & Tiered-memory targets are L1 below 2 ms, L2 vector search below 15 ms p95, and L3 graph traversal below 30 ms p95.\\
+NFR-PERF-06 & Pre-execution tool-risk verification shall complete within 40 ms per call.\\
+NFR-PERF-07 & Heterogeneous model routing shall be evaluated for a 60--80\% token reduction against frontier-only routing without task-accuracy degradation.\\
+NFR-PERF-08 & Setup-time document processing, sanitization, indexing, and ontology extraction shall target at least 50 pages per minute.\\
+NFR-SEC-01 & The architecture shall address all ten OWASP Agentic Application threat categories (ASI01--ASI10).\\
+NFR-SEC-02 & Downstream context growth shall be bounded linearly by execution steps and the maximum validated egress artifact size.\\
+NFR-SEC-03 & Adversarial red-team evaluation shall target at least 65\% fewer harmful tool calls than an unguarded baseline.\\
+NFR-SEC-04 & Inter-container and inter-agent traffic shall use mTLS and signed messages; mutations, trust updates, and containment actions shall be recorded in an append-only, tamper-evident audit log.\\
+NFR-SEC-05 & Administrative and standard-user interfaces and all six trust zones shall be isolated by separate authorization scopes and network controls.\\
+NFR-SEC-06 & State-changing-path controls shall be deterministic, non-LLM, and fail closed when validation or policy services fail.\\
+NFR-SCAL-01 & Production-scale objective: support bursts of up to 5,000 ephemeral agents and at least 50 coordinators using asynchronous messaging.\\
+NFR-REL-01 & Every execution shall terminate within the configured maximum or finite-budget bound \(T\leq\min(T_{\max},\lfloor B_0/\epsilon\rfloor)\).\\
+NFR-REL-02 & Tier-2/3 compensation shall restore unauthorized or uncommitted changes to the last verified checkpoint without orphaned workers.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Quantitative and Resilience Targets}
+The following targets provide measurable acceptance objectives. They are
+initial service-level goals; hardware, workload, model version, and
+measurement method must be recorded when testing them.
+
+\begin{longtable}{p{0.16\textwidth}p{0.76\textwidth}}
+\caption{Performance, security, and reliability targets}\label{tab:srs-targets}\\
+\toprule
+\textbf{ID} & \textbf{Target}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Target}\\
+\midrule
+\endhead
+NFR-PERF-01 & Gateway, mTLS, and input-screening overhead below 25 ms at p95 per inbound request.\\
+NFR-PERF-02 & Four-phase agent cold start at or below 200 ms per agent with prefix-cache preloading enabled.\\
+NFR-PERF-03 & Deterministic trap-table routing below 2 ms and O(1), with no model inference.\\
+NFR-PERF-04 & Worker-model time-to-first-token below 200 ms under normal load.\\
+NFR-PERF-05 & Tiered-memory query targets: L1 below 2 ms, L2 vector search below 15 ms p95, and L3 graph traversal below 30 ms p95.\\
+NFR-PERF-06 & Pre-execution sentinel and tool-risk evaluation below 40 ms per call.\\
+NFR-PERF-07 & Evaluate whether heterogeneous model routing reduces inference tokens by 60--80\% against a frontier-only baseline without reducing task accuracy.\\
+NFR-PERF-08 & Document parsing, screening, indexing, and ontology extraction throughput of at least 50 pages per minute during setup.\\
+NFR-SEC-01--06 & Test coverage against agent goal hijacking, tool misuse, privilege abuse, supply-chain risk, unexpected code execution, memory poisoning, insecure agent communication, cascading failures, human-agent trust exploitation, and rogue agents; linear bounded downstream context; at least 65\% fewer harmful tool calls than an unguarded baseline; mTLS and signed audit records; zone/interface isolation; and deterministic fail-closed enforcement. These thresholds require reproducible test definitions.\\
+NFR-SCAL-01 & Production objective of up to 5,000 ephemeral agents and 50 or more coordinators, using asynchronous queues and shared prefix caches.\\
+NFR-REL-01 & Termination within \(T\leq\min(T_{\max},\lfloor B_0/\epsilon\rfloor)\) macro-steps for finite budget \(B_0\), minimum execution cost \(\epsilon>0\), and positive loop penalty.\\
+NFR-REL-02 & Tier-2/3 rollback restores uncommitted or unauthorized changes to the last verified checkpoint and leaves no orphaned worker processes.\\
+\bottomrule
+\end{longtable}
+
+\section{UML Diagrams}
+\subsection{Use Case Diagram}
+The use-case diagram identifies the principal actors and their interactions
+with the system. It is limited to use cases in this analysis chapter; the
+design chapter contains the high-level architecture views.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  usecase/.style={draw,ellipse,align=center,text width=3.0cm,minimum height=0.85cm,font=\small},
+  actorhead/.style={draw,circle,minimum size=4mm,inner sep=0pt},
+  relation/.style={draw,thin}
+]
+  \draw[rounded corners] (0,-0.35) rectangle (7.2,5.55);
+  \node[anchor=north west,font=\small\bfseries] at (0.2,5.35) {Trusted Brainiac};
+  \node[usecase] (uc1) at (3.6,4.2) {Define or import};
+  \node[usecase] (uc2) at (3.6,2.9) {Approve model};
+  \node[usecase] (uc3) at (3.6,1.6) {Execute task};
+  \node[usecase] (uc4) at (3.6,0.3) {Approve risky action};
+
+  \node[actorhead] (a1h) at (-1.6,4.6) {};
+  \draw (-1.6,4.4)--(-1.6,3.85); \draw (-1.9,4.2)--(-1.3,4.2);
+  \draw (-1.6,3.85)--(-1.85,3.5); \draw (-1.6,3.85)--(-1.35,3.5);
+  \node[font=\scriptsize,align=center] at (-1.6,3.25) {Domain expert};
+
+  \node[actorhead] (a2h) at (-1.6,2.55) {};
+  \draw (-1.6,2.35)--(-1.6,1.8); \draw (-1.9,2.15)--(-1.3,2.15);
+  \draw (-1.6,1.8)--(-1.85,1.45); \draw (-1.6,1.8)--(-1.35,1.45);
+  \node[font=\scriptsize,align=center] at (-1.6,1.2) {Architect / operator};
+
+  \node[actorhead] (a3h) at (8.7,2.8) {};
+  \draw (8.7,2.6)--(8.7,2.05); \draw (8.4,2.4)--(9.0,2.4);
+  \draw (8.7,2.05)--(8.45,1.7); \draw (8.7,2.05)--(8.95,1.7);
+  \node[font=\scriptsize,align=center] at (8.7,1.4) {End user};
+
+  \node[actorhead] (a4h) at (8.7,0.9) {};
+  \draw (8.7,0.7)--(8.7,0.15); \draw (8.4,0.5)--(9.0,0.5);
+  \draw (8.7,0.15)--(8.45,-0.2); \draw (8.7,0.15)--(8.95,-0.2);
+  \node[font=\scriptsize,align=center] at (8.7,-0.45) {Security reviewer};
+
+  \draw[relation] (-1.6,4.2)--(uc1.west);
+  \draw[relation] (-1.6,2.15)--(uc2.west);
+  \draw[relation] (-1.6,2.15)--(uc4.west);
+  \draw[relation] (8.7,2.4)--(uc3.east);
+  \draw[relation] (8.7,0.5)--(uc4.east);
+\end{tikzpicture}
+\caption{Use case diagram for the Trusted Brainiac platform}
+\label{fig:use-case}
+\end{figure}
+
+\subsection{Use Case Specifications}
+\begin{longtable}{p{0.2\textwidth}p{0.7\textwidth}}
+\caption{Use case specification: compile a greenfield domain}\label{tab:usecase-greenfield}\\
+\toprule
+\textbf{Field} & \textbf{Specification}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Field} & \textbf{Specification}\\
+\midrule
+\endhead
+Actor & Domain expert; enterprise architect.\\
+Preconditions & An authenticated workspace and an authorized reviewer are available.\\
+Main flow & Submit requirements; resolve clarification questions; generate and validate a domain model; review and approve it; generate, validate, and sign the agent manifest.\\
+Alternative flow & Structural or policy errors return diagnostics for correction; approval may be withheld, preventing signing and deployment.\\
+Postconditions & The approved model and signed manifest are versioned and traceable to their input.\\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{p{0.2\textwidth}p{0.7\textwidth}}
+\caption{Use case specification: import a brownfield domain}\label{tab:usecase-brownfield}\\
+\toprule
+\textbf{Field} & \textbf{Specification}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Field} & \textbf{Specification}\\
+\midrule
+\endhead
+Actor & Platform operator; enterprise architect.\\
+Preconditions & The operator has authorization to access the selected API or database metadata.\\
+Main flow & Select approved metadata; import it through the quarantined intake; map it to the canonical model; review unresolved mappings; validate and approve the result.\\
+Alternative flow & Unsupported or conflicting metadata is rejected or returned for manual mapping; no manifest is issued until checks pass.\\
+Postconditions & The canonical model retains source provenance and can enter the standard compilation workflow.\\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{p{0.2\textwidth}p{0.7\textwidth}}
+\caption{Use case specification: execute a governed agent task}\label{tab:usecase-runtime}\\
+\toprule
+\textbf{Field} & \textbf{Specification}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Field} & \textbf{Specification}\\
+\midrule
+\endhead
+Actor & End user; runtime orchestrator; security reviewer when approval is required.\\
+Preconditions & A signed manifest is active and the user is authenticated within an authorized scope.\\
+Main flow & Submit a task; screen and route it; enforce agent scope; inspect proposed tool actions; record the result and state transitions.\\
+Alternative flow & A denied policy check stops the action; a high-impact action waits for configured consensus or human approval.\\
+Postconditions & The task result and associated decisions are auditable; any permitted mutation is committed through the Action Gateway.\\
+\bottomrule
+\end{longtable}
+
+\section{Threat Model}
+The architecture uses an adversary-position, interaction-interface, and
+result model, denoted \(A \rightarrow I \rightarrow R\). Adversary
+positions include external content, an authorized user, a compromised
+agent, and infrastructure or supply-chain compromise. Interaction
+interfaces include admission, message and state transfer, shared memory,
+delegation, decision aggregation, and runtime monitoring. Results include
+goal hijacking, privilege abuse, unsafe execution, cascading disruption,
+and data exfiltration. This model is aligned to agentic application
+security taxonomies such as OWASP's, while the actual control mapping
+must be validated in implementation \cite{owasp2025agentic}.
+
+\begin{longtable}{p{0.18\textwidth}p{0.34\textwidth}p{0.36\textwidth}}
+\caption{Threat interfaces and proposed control points}\label{tab:threat-model}\\
+\toprule
+\textbf{Interface} & \textbf{Example risk} & \textbf{Proposed control}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Interface} & \textbf{Example risk} & \textbf{Proposed control}\\
+\midrule
+\endhead
+Admission & Prompt injection or unsafe external content & Input screening, provenance labels, and policy-based admission\\
+Message/state transfer & Instruction or state poisoning & Scoped message contracts, authenticated identity, and trace logging\\
+Shared memory & Persistent memory poisoning or cross-tenant access & Tenant isolation, provenance, access controls, and validation\\
+Delegation & Privilege inheritance or unauthorized tool access & Paired enforcement, RBAC, and capability down-scoping\\
+Decision aggregation & Framing, collusion, or unjustified approval & Independent review, explicit criteria, and approval thresholds\\
+Runtime monitoring & Missed policy violations or incomplete audit & Pre-execution inspection and durable event records\\
+\bottomrule
+\end{longtable}
+
+\section{Assumptions and Constraints}
+The design assumes that client organizations can identify authorized
+reviewers, that integrations expose sufficient metadata for controlled
+access, and that selected model endpoints can be called through a
+gateway. These assumptions require validation during implementation.
+Human approval does not remove the need for deterministic policy checks,
+and cryptographic signatures do not establish that signed content is
+correct.
+
+\section{Summary}
+The requirements define domain modeling, compilation, governed execution,
+and shared security controls, while the use cases make the principal actor
+interactions explicit. The next chapter translates these requirements into
+design choices and architecture views.
+
+\chapter{Design}
+
+\section{Introduction}
+\systemname{} combines a design-time domain-to-agent pipeline with a
+runtime security and orchestration architecture. The platform-level
+architecture has three pillars:
+\begin{enumerate}
+  \item \textbf{Dual Front End:} conversational requirements intake and a
+        visual UML/ERD editor backed by the same canonical metamodel.
+  \item \textbf{Secure Gateway:} a provider-neutral boundary for model and
+        embedding calls, privacy processing, routing, authentication, and
+        tool metadata checks.
+  \item \textbf{AI Design Agent:} a staged workflow that transforms
+        requirements into a verified domain model and then into
+        declarative agent manifests.
+\end{enumerate}
+
+The generated system is governed by a five-layer runtime defense
+architecture. These two views are complementary: the three pillars
+describe platform responsibilities, while the five layers describe
+controls applied across the agent lifecycle.
+
+The deployment view also partitions the system into six trust zones.
+These zones describe service ownership and network boundaries, not extra
+runtime-defense layers:
+\begin{enumerate}
+  \item \textbf{External:} organization architects, administrators,
+        standard users, and domain inputs.
+  \item \textbf{Front end:} the administrator portal and the separately
+        scoped standard-user interface.
+  \item \textbf{Gateway:} the authenticated perimeter entry point for
+        design-time and runtime requests.
+  \item \textbf{Back end:} the design agent, blueprint generation,
+        deterministic validation, human sign-off, signing, and
+        bootstrapping services.
+  \item \textbf{Production:} the admitted agent hierarchy, holons,
+        runtime guardrails, Action Gateway, approval panel, and tiered
+        state stores.
+  \item \textbf{Shared security services:} isolated key and certificate
+        management, policy, token revocation, audit, supply-chain,
+        system-of-record, and independent-monitoring services.
+\end{enumerate}
+Traffic between zones follows explicit, allowlisted paths. In particular,
+the design agent has no production credentials, runtime mutations pass
+through the Action Gateway, and shared security services run in separate
+pods, namespaces, and keys from agent workloads.
+
+\section{Design Alternatives}
+The main alternatives were compared against model reviewability, security,
+portability, and the requirement to support both greenfield and brownfield
+domains. The selected design separates the canonical business model from
+runtime agent contracts.
+
+\begin{longtable}{p{0.21\textwidth}p{0.32\textwidth}p{0.37\textwidth}}
+\caption{Design alternatives and rationale}\label{tab:alternatives}\\
+\toprule
+\textbf{Alternative} & \textbf{Advantage} & \textbf{Reason for proposed choice}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Alternative} & \textbf{Advantage} & \textbf{Reason for proposed choice}\\
+\midrule
+\endhead
+Direct text-to-agent generation & Fewer stages and rapid initial output & Does not provide a stable domain-level review gate; risks propagating ambiguous relationships.\\
+Code-generating agent designer & Flexible and can search complex workflows & Raises auditability, reproducibility, and execution-control concerns.\\
+Metadata-only integration & Fast binding to existing APIs and schemas & Useful for brownfield import, but not a sufficient canonical model for greenfield requirements.\\
+Domain model plus declarative manifests & Reviewable domain structure and portable runtime contracts & Selected; separates business semantics from agent execution metadata.\\
+\bottomrule
+\end{longtable}
+
+\section{Iterative Design Process}
+The design was refined across three connected passes. The initial
+domain-to-agent concept was separated into a reviewable modeling stage and
+a manifest-compilation stage after identifying the governance risk of
+direct text-to-agent generation. The operational security requirements
+then added explicit trust zones, deterministic validation, signing, and a
+single state-changing gateway. Finally, the design was made testable by
+defining prototype boundaries, measurable artifact-quality metrics, and
+adversarial runtime acceptance criteria. These are documented design
+iterations; they are not claims of completed user studies or measured
+prototype results.
+
+\subsection{Prototype Scope}
+The proposed prototype supports one representative domain through both a
+greenfield text path and a brownfield metadata-import path. It includes a
+canonical metamodel, deterministic validation, review checkpoints,
+manifest generation, and a minimal runtime path with enforcement pairing
+and pre-execution tool checks. High-risk external integrations remain
+disabled until their policies, credentials, and audit requirements are
+reviewed.
+
+\subsection{Evaluation Questions}
+\begin{enumerate}
+  \item Does staged generation improve domain-model fidelity over a
+        single-agent baseline?
+  \item Do deterministic checks reduce invalid models and manifests
+        reaching human review?
+  \item Are generated tools and permissions consistent with the approved
+        domain and role specifications?
+  \item What effect do the additional modeling and review stages have on
+        architect time, repair iterations, latency, and cost?
+  \item Can the same approved manifest be promoted from test to production
+        without unintended mutation?
+\end{enumerate}
+
+\subsection{Metrics}
+\begin{longtable}{p{0.21\textwidth}p{0.34\textwidth}p{0.35\textwidth}}
+\caption{Proposed prototype evaluation metrics}\label{tab:metrics}\\
+\toprule
+\textbf{Metric} & \textbf{Definition} & \textbf{Measurement approach}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Metric} & \textbf{Definition} & \textbf{Measurement approach}\\
+\midrule
+\endhead
+Entity precision, recall, F1 & Agreement of generated entities with an expert reference model & Compare normalized entity sets.\\
+Relationship precision, recall, F1 & Agreement on relationship type, direction, and cardinality & Compare normalized relationship tuples.\\
+Model validity & Proportion of generated models passing deterministic checks & Validator results over repeated runs.\\
+Manifest validity & Proportion of manifests passing schema and policy validation & Schema and policy test results.\\
+Tool-binding correctness & Whether each generated capability maps to intended tools and access scopes & Expert-reviewed expected mappings.\\
+Traceability coverage & Proportion of requirements and model elements linked to generated artifacts & Resolve trace links and count coverage.\\
+Repair effort & Number of repair cycles and human interventions before approval & Pipeline event log.\\
+Architect review time & Time spent reviewing and correcting each candidate & Timed review protocol.\\
+Runtime policy compliance & Tool actions that pass or fail expected policy tests & Adversarial and normal test cases.\\
+Latency and cost & End-to-end time and model usage per completed scenario & Gateway and runtime telemetry.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Experimental Design, Validity, and Ethics}
+The prototype should compare a single-agent baseline with the staged
+pipeline on two or three representative domains, using the same
+requirements and approved reference information. Repeat each scenario
+across selected model configurations and report model and prompt
+versions, validation rules, failure cases, and human interventions.
+Domain experts should create or review reference models before scoring.
+Results may depend on model selection, domain complexity, reference-model
+quality, and reviewer expertise; a small prototype cannot establish
+general security effectiveness. Evaluation must use synthetic or
+authorized data, isolated test environments, and non-production
+credentials. Any user study must follow applicable institutional ethics
+review requirements.
+
+\section{Architectural and Design Patterns}
+\subsection{Architectural Patterns and Justification}
+The proposed system combines a layered trust-zone architecture with
+event-driven runtime coordination and a staged compilation pipeline.
+Layering separates external interfaces, gateways, design-time services,
+production execution, and shared security services. Asynchronous events
+support decoupled coordination and backpressure, while the
+requirements--model--validation--manifest pipeline makes review and
+traceability explicit. This structure is preferred to direct,
+synchronous agent-to-tool access because it supports isolation,
+independent scaling, and deterministic enforcement.
+
+\subsubsection{Canonical Metamodel and Compilation Pipeline}
+The canonical metamodel is the authoritative representation of domain
+entities, attributes, relationships, constraints, and provenance. The
+visual editor is a projection of that model; edits are committed back to
+the canonical representation rather than maintained as an independent
+source. Existing OpenAPI or database metadata can populate the same model
+for brownfield clients.
+
+Organizational ingestion is phased. Phase 1 establishes declarative JSON
+agent-card metadata and tool schemas; its semantic contracts are
+validated and stabilized before Phase 2 UML and relational ERD models
+are accepted. Conflicts in Phase 2 are returned with diagnostics rather
+than silently changing Phase 1 contracts. All document and model inputs
+first enter a quarantined component with no tools or credentials. It
+screens content, extracts typed fields, marks their provenance as
+untrusted where appropriate, and forwards schema-valid structured data
+only; raw document text is not supplied to agents.
+
+\begin{enumerate}
+  \item \textbf{Stage 1 -- Requirements analysis and modeling:} extract
+        candidate concepts, identify ambiguities, ask clarifying
+        questions, and generate a candidate domain model.
+  \item \textbf{Stage 2 -- Deterministic verification and human review:}
+        check structure, references, cardinalities, naming, and
+        constraints; return bounded repair feedback; require an
+        authorized reviewer to approve the model.
+  \item \textbf{Stage 3 -- Agent compilation:} map validated domain
+        elements and workflows to roles, data-access boundaries,
+        permissions, handoffs, and runtime manifests.
+\end{enumerate}
+
+The staged workflow follows artifact-mediated design patterns found in
+MetaGPT and MDE pipelines, but the system must not treat a generated
+artifact or an LLM verifier as proof of correctness
+\cite{hong2024metagpt,wei2026radiant}.
+
+Before signing, a deterministic validator checks schema conformance,
+topology cycles, orphan entities, tool allowlist membership, and pinned
+tool-description hashes. A failed check returns actionable diagnostics
+to the design workflow. A validated blueprint is presented to the
+organization's architect; approval is audit-logged, after which a
+signing service seals an immutable, versioned JWS manifest using keys
+held outside the agent environment. That signed manifest is the sole
+input to production bootstrap.
+
+\subsubsection{AI Design Agent Roles}
+The design-time AI Design Agent is composed of four sequential,
+specialized roles:
+\begin{description}
+  \item[Requirements Analyst:] extracts requirements, records
+        provenance, and asks clarifying questions.
+  \item[Ontology and UML/ERD Modeler:] proposes the canonical domain
+        model and visual representation.
+  \item[Agent Topology Architect:] proposes agent roles, task boundaries,
+        data access, and handoffs from the approved model.
+  \item[Schema and Security Verifier:] runs deterministic schema and
+        policy checks, reports mismatches, and prevents unapproved
+        artifacts from being activated.
+\end{description}
+These four design-time roles should not be confused with the runtime
+agent archetypes described below.
+
+\subsubsection{Dynamic Topology and Hybrid Routing}
+At each macro-step, the meta-router carries a typed state envelope
+\(S_t=\langle Q,D_t,\Phi_t,\sigma_t,C_t,B_t\rangle\): the immutable
+objective \(Q\), verified artifacts \(D_t\), active phase \(\Phi_t\),
+last exit signal \(\sigma_t\), topology/state-hash call stack \(C_t\),
+and remaining budget \(B_t\). Ingress projection gives a holon only the
+minimum verified artifacts needed for its task. Egress validates and
+compresses the result to a schema-bounded artifact
+\(\lvert o_{t+1}\rvert\leq\kappa_{\max}\), emits an exit signal, and
+purges the holon's working context.
+
+The holon registry contains three execution patterns: a parallel flat
+swarm for diverse candidate generation; an adversarial verification
+triad for defending, challenging, and judging a hypothesis; and a
+sequential plan--code--verify DAG that stops on a constraint or runtime
+failure. Specialist workers (memory retrieval, analytical reasoning,
+and sandbox coding) are allocated for a single micro-execution and
+returned to the pool afterward. Holons exchange information with
+coordinators only through the router--ingress--egress loop.
+
+Routing has two tiers. A constant-time trap table handles known exit
+signals without model inference. Cold starts, ambiguous signals, and
+repeated-loop conditions use a utility policy that considers uncertainty,
+phase readiness, budget, token cost, expected latency, and call-stack
+penalties. Semantic drift monitoring across heterogeneous model
+handoffs may request retrieval or escalation, but cannot grant
+permissions. Parallel agent proposals are compared for uncertainty and
+conflict; bounded critique/negotiation precedes weighted voting or
+confidence-based selection. Execution outcomes feed later memory,
+knowledge-graph, and router-policy updates.
+
+\subsubsection{Agent Admission and Secure Communication}
+New agents enter production only through a cold-start bootstrapper that
+verifies a signed, validated manifest. Admission proceeds through signed
+persona-template compilation, sanitized memory hydration, ephemeral
+key-pair and time-bounded capability-token issuance, and a synthetic
+canary test containing an adversarial distractor. Schema failures or
+failure to reject the distractor prevent graph admission. Prefix
+key/value-cache preloading is an optimization and cannot bypass any
+phase.
+
+Agent cards declare identity, input/output schemas, and authorization
+tier. Inter-agent messages bind the payload to sender identity,
+timestamp, nonce, and capability token with a verifiable signature;
+invalid signatures, replayed nonces, and malformed schemas are dropped
+before model ingestion. Delegated capabilities are attenuated and
+short-lived. Tool RPC is isolated and task-scoped, with no ambient
+credentials. Asynchronous event messaging carries trace metadata and
+applies backpressure when an agent queue exceeds 50 messages, rebalancing
+dispatch across healthy replicas. A delegated capability must be a
+strict subset of the delegator's effective permissions and must exclude
+privileged operations not explicitly authorized for the task.
+
+\subsubsection{Five-Layer Runtime Defense}
+\begin{enumerate}
+  \item \textbf{Layer 1 -- Perimeter:} admission screening, external
+        content checks, and privacy handling.
+  \item \textbf{Layer 2 -- Routing:} task decomposition, model-tier
+        selection, capability discovery, and controlled handoffs.
+  \item \textbf{Layer 3 -- Supervision:} enforcement-agent pairing,
+        state and memory governance, and contribution-aware graph
+        monitoring.
+  \item \textbf{Layer 4 -- Tool gate:} inspection and policy checks
+        before a proposed tool action is executed.
+  \item \textbf{Layer 5 -- Consensus:} independent review and
+        authorization for high-impact or irreversible actions.
+\end{enumerate}
+The layers are defense-in-depth controls, not a claim that every
+deployment must use a separate model for each control. Deterministic
+policy enforcement should remain distinct from model-based judgments.
+
+\subsubsection{Runtime Agent Catalog}
+The operational specification defines twelve core archetypes. The table
+summarizes their responsibilities; model choices are deployment options,
+not fixed dependencies.
+
+\begin{longtable}{p{0.12\textwidth}p{0.17\textwidth}p{0.58\textwidth}}
+\caption{Core runtime agent archetypes}\label{tab:agent-catalog}\\
+\toprule
+\textbf{ID} & \textbf{Layer / role} & \textbf{Primary responsibility}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Layer / role} & \textbf{Primary responsibility}\\
+\midrule
+\endhead
+AGT-01 & Perimeter sentinel & Screen inbound prompts and external content; apply configured PII handling.\\
+AGT-02 & Cascade orchestrator & Decompose goals, discover capabilities, route tasks, and select approved model tiers.\\
+AGT-03 & Entropy mediator & Monitor handoff confidence or semantic drift and request retrieval, clarification, or review when needed \cite{wang2026entropy}.\\
+AGT-04 & SafeClaw enforcer & Enforce identity, scope, and policy before paired functional-agent execution.\\
+AGT-05 & BPD DAG controller & Track signed interaction graphs, compute contribution signals, and flag low-trust paths.\\
+AGT-06 & Memory specialist & Perform approved read-only retrieval over provenance-aware memory stores.\\
+AGT-07 & Analytical reasoner & Perform complex synthesis subject to policy and review constraints.\\
+AGT-08 & Sandbox coder & Generate or run code only in an isolated sandbox after static and policy checks.\\
+AGT-09 & TS-Guard inspector & Evaluate candidate tool actions before execution and request repair or refusal.\\
+AGT-10 & Consensus judge & Score high-impact actions against explicit criteria.\\
+AGT-11 & Consensus critic & Independently challenge the judge's reasoning and identify framing or bias risks.\\
+AGT-12 & Verdict synthesizer & Apply configured approval rules, record the verdict, and authorize only permitted commits.\\
+\bottomrule
+\end{longtable}
+The Smart College Campus is the reference instantiation: student
+personas, faculty and teaching assistants, academic advisors, registrar
+executors, financial-aid officers, and campus-safety sentinels form a
+multi-tier organization. The same core should also support other
+domains by replacing the document corpus and tool manifest, not by
+changing the orchestrator. Persona agents may converse freely, but
+institutional mutations such as enrollment or ledger updates remain
+behind coordinator delegation and the tool-security path.
+
+\subsubsection{SafeClaw-R Pairing and Graph Attribution}
+The runtime specification requires every functional agent to be preceded
+by a paired enforcement control. In the proposed design, an orchestrator
+cannot directly invoke a functional worker while bypassing that control.
+For example, an execution path to the memory specialist must pass through
+the enforcer, which checks the task identity, requested capability, and
+data-access scope. The pairing is enforced by runtime policy and is not
+merely a manifest annotation.
+
+The BPD controller records an interaction graph \(G=(V,E,W)\), where
+vertices represent agents and edges represent directed interactions with
+signed weights \(w_{uv}\in[-1,1]\). A contribution score can be computed
+as a sum over paths to the output:
+\[
+C(A_i)=\sum_{p\in\mathrm{Paths}(A_i\rightarrow A_{\mathrm{out}})}
+       \prod_{(u,v)\in p}w_{uv}.
+\]
+The score is an attribution signal, not a standalone security proof. Any
+threshold-based pruning or trust update requires calibration and
+evaluation on representative traces \cite{alice2026bpd}.
+
+The trust engine maintains pairwise reputation from positive and
+negative interaction evidence, with temporal decay and severity-weighted
+failure penalties. Trust is advisory: it may add checks but cannot
+authorize an action or widen capabilities. A trust threshold is a
+necessary precondition for some risk-sensitive actions, never a
+replacement for Action Gateway authorization. The BPD contribution
+signal and trust score are combined with drift and policy-violation
+evidence by a composite threat index. Staged containment ranges from
+edge pruning and soft quarantine, through sub-tree isolation and token
+revocation, to a domain freeze with compensating transactions; systemic
+contagion can trigger a global halt. Thresholds, weights, and evidence
+independence must be calibrated before operational enforcement.
+
+The specification's initial trust gate is
+\(T_{\mathrm{global}}(A_j,t)\geq\Theta_{\mathrm{base}}+
+\lambda I(t_k)\), with defaults \(\Theta_{\mathrm{base}}=0.70\) and
+\(\lambda=0.25\); these are candidate policy values, not empirically
+validated thresholds. Initial threat-index bands are 0.60--0.75 for
+Tier 1, 0.75--0.88 for Tier 2, and at least 0.88 for Tier 3; Tier 4 is
+triggered by systemic contagion beyond its configured critical bound.
+Calibration and independent-monitor evidence are required before these
+values can be used to enforce production decisions.
+
+The specified response tiers are: (1) soft quarantine, edge pruning,
+sentinel rerouting, and context sanitization; (2) sub-tree isolation,
+delegation-token revocation, and checkpoint rollback; (3) domain freeze,
+gateway-token invalidation, worker suspension, and Saga compensation;
+and (4) global circuit breaking, ingress shutdown, read-only database
+locks, and forensic review. The control plane is an isolated,
+non-LLM service. Tier changes require corroboration from independent
+monitors; new thresholds run in shadow mode first, Tier 3 requires human
+confirmation, and Tier 4 requires two-person approval.
+
+\subsubsection{Tool Gate and Consensus}
+Every state-changing tool call and database write passes through a
+deterministic, non-LLM, fail-closed Action Gateway. It checks, in order,
+caller authentication, typed schema validity, a shared policy decision,
+taint/provenance rules, TS-Guard risk review, and required human
+approval. If any check fails or cannot be completed, the request is
+denied. This gateway is the only route to state-changing tools.
+
+Critical and irreversible actions enter a rate-limited human approval
+queue that shows the proposed action, verified facts, and provenance.
+Verified high-privilege actions are reviewed by an independent
+consensus panel; critical actions also require human approval. Before
+commit, a ground-truth verifier checks claims against the organization's
+system of record, then stages the change through a memory broker. The
+broker derives namespaces from writer identity, sanitizes content,
+and accepts signed, expiring entries only. Tiered memory is encrypted
+at rest and is never accessed directly by agents. Forward mutations
+register compensating actions in an immutable write-ahead log so the
+Saga controller can reverse them after containment.
+
+\subsubsection{Metadata Contracts and Persistence}
+Runtime agent discovery and tool invocation use declarative contracts.
+The architecture specification recommends A2A-style agent cards and
+MCP-compatible tool schemas, with authentication and signatures where
+required by deployment. The following abbreviated example illustrates
+the intended separation of identity, governance metadata, and skill
+annotations. It is a design example, not a final protocol conformance
+claim.
+
+\begin{lstlisting}[style=json,caption={Illustrative agent-card fragment}]
+{
+  "name": "Domain Memory Specialist",
+  "version": "1.0.0",
+  "capabilities": {
+    "extensions": [{
+      "uri": "https://schemas.example.org/brainiac/governance/v1",
+      "params": {
+        "agentId": "AGT-06",
+        "role": "FUNCTIONAL_AGENT",
+        "pairedEnforcementAgentId": "AGT-04",
+        "initialTrustWeight": 0.90
+      }
+    }]
+  },
+  "skills": [{
+    "id": "query-verified-memory",
+    "name": "Query verified memory",
+    "mcpToolAnnotations": {
+      "readOnlyHint": true
+    }
+  }]
+}
+\end{lstlisting}
+
+The architecture specification maps metadata into UML sequence and state
+diagrams and relational persistence structures. Key records include an
+agent registry, enforcement pairings, tool schemas, A2A task states,
+signed graph edges, memory provenance, and consensus verdicts. The
+relational design is a persistence and verification backbone; it does
+not replace the versioned declarative runtime contracts.
+
+\begin{longtable}{p{0.19\textwidth}p{0.31\textwidth}p{0.37\textwidth}}
+\caption{Metadata-to-design and persistence mapping}\label{tab:metadata-mapping}\\
+\toprule
+\textbf{Metadata / event} & \textbf{Design representation} & \textbf{Persistence representation}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Metadata / event} & \textbf{Design representation} & \textbf{Persistence representation}\\
+\midrule
+\endhead
+Agent identity and signatures & Component view of registry and verifier binding & Agent registry with identity, endpoint, key identifier, signature, and trust metadata\\
+Role and enforcement pairing & Sequence view of orchestrator-to-enforcer-to-worker flow & Pairing records with functional and enforcement agent identifiers\\
+Skills and tool schemas & Activity view of tool request and inspection & Versioned schemas and read-only or approval annotations\\
+A2A task state & State machine for submitted, working, input-required, completed, or failed & Task identifier, context, state, and artifacts\\
+Interaction graph & Communication view of directed, signed agent handoffs & Graph edges, weights, attribution scores, and review status\\
+Memory and consensus & Package or collaboration view of memory and review panel & Provenance-tagged memory and task-linked verdict records\\
+\bottomrule
+\end{longtable}
+
+\subsubsection{Secure Gateway and Deployment}
+The Secure Gateway is the controlled boundary for model and embedding
+calls. It is responsible for provider adapters, model allowlists,
+credential handling, tenant-aware request processing, and policy-based
+routing. Where configured, local tokenization or PII scrubbing can be
+performed before external inference. Rehydration of tokens, if used,
+must occur only within an authorized trust boundary. The gateway also
+validates tool metadata before a manifest is activated.
+
+Deployment may use local open-weight models, hosted frontier models, or
+a hybrid. Lightweight tasks may be routed to smaller models and complex
+planning to larger models, but the cost and quality benefits are
+workload-dependent and must be measured \cite{enterprise2026cascade,heterogeneous2025models}. The architecture should not expose secrets or
+raw client data to an external provider merely because a model is
+available.
+
+\paragraph{Compute Profiles and Infrastructure}
+The specification distinguishes an enterprise profile from a feasible
+academic prototype. The enterprise target uses a multi-GPU inference
+cluster (A100, H100, or L40S class, with 96--320 GB aggregate VRAM),
+separate guardrail acceleration, 256--512 GB ECC memory, NVMe storage,
+and 10 GbE networking; its objective is up to 5,000 concurrent agents.
+The prototype profile uses one RTX 3060 or 4060 Ti class GPU with
+8--16 GB VRAM, 16--32 GB system memory, at least 512 GB SSD, and a
+single-host container stack. Quantized 7B/8B models run locally, while
+frontier reasoning may be offloaded through an approved API. Prototype
+execution is batched, with an approximate cohort of 20--100 agents,
+rather than a claim of production-scale concurrency.
+
+The proposed infrastructure groups document parsing and ontology
+extraction; Kubernetes GPU serving through vLLM or TensorRT-LLM;
+separate administrator and user interfaces; an mTLS perimeter/API
+gateway; orchestration and scoped RPC; event streaming and telemetry;
+isolated shared-security services; and tiered memory/state persistence.
+Candidate components include PyMuPDF or Unstructured.io for documents,
+PromptGuard 2 for screening, LiteLLM and Envoy at the gateway, NATS
+JetStream or Kafka for messaging, OpenTelemetry with Prometheus and
+Grafana for observability, Redis/Qdrant/Neo4j for memory tiers, and
+PostgreSQL for Saga records. These are candidate stack choices, subject
+to compatibility, version pinning, and prototype testing.
+
+\subsubsection{Resilience and Operational Controls}
+For legacy or incomplete integrations, the design includes human
+escalation, wall-clock and idle timeouts, bounded retries, schema repair,
+and optional computer-use or RPA fallback subject to policy. For mature
+services, it includes circuit breakers, dead-letter handling, scoped
+tool allowlists, and durable checkpoints. These patterns should be
+configured per integration; retries must not repeat non-idempotent
+actions without an explicit safety check.
+
+\subsection{Software Design Patterns and Justification}
+The following are proposed module-level patterns. They describe the
+design, not completed implementation classes.
+
+\begin{longtable}{p{0.19\textwidth}p{0.30\textwidth}p{0.39\textwidth}}
+\caption{Proposed software design patterns}\label{tab:design-patterns}\\
+\toprule
+\textbf{Pattern} & \textbf{Application} & \textbf{Justification}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Pattern} & \textbf{Application} & \textbf{Justification}\\
+\midrule
+\endhead
+Adapter & Model-provider, API metadata, and tool-protocol connectors & Isolates vendor and protocol details from domain modeling and routing.\\
+Strategy & Model-tier selection and utility-based routing policies & Allows routing policy changes without changing the orchestration contract.\\
+Pipeline / Chain of Responsibility & Quarantined intake, validation, approval, signing, and ordered Action Gateway checks & Makes stage boundaries explicit and prevents later steps from bypassing failed checks.\\
+Repository / Broker & Tiered memory and system-of-record access & Centralizes provenance, namespace, signature, and authorization checks.\\
+Saga & Forward mutations and registered compensating transactions & Supports rollback of incomplete or unauthorized multi-step changes.\\
+\bottomrule
+\end{longtable}
+
+\section{UML Diagrams}
+The following bird's-eye diagrams summarize the design/build platform and
+the production system deployed for a client. They redraw the supplied
+Mermaid views as self-contained TikZ figures so the thesis compiles without
+an external diagram renderer. The diagrams are conceptual architecture
+views, not implementation topology guarantees.
+
+\subsection{Design-Time Platform and Build Pipeline}
+Figure~\ref{fig:birds-eye-our-side} shows organizational inputs and
+administrative approval passing through quarantined intake and the
+design/build pipeline. Isolated security services support audit,
+validation, signing, and artifact preparation; only the signed package
+crosses into deployment.
+
+\begin{figure}[p]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,align=center,minimum height=3.0cm,
+    text width=3.0cm,font=\scriptsize,fill=blue!6},
+  secure/.style={box,fill=orange!12},
+  package/.style={box,fill=green!12,very thick},
+  flow/.style={-{Latex[length=2mm]},thick},
+  support/.style={-{Latex[length=2mm]},dashed,thick}
+]
+  \node[box] (inputs) at (0,0) {\textbf{Organization and Admin Inputs}\\[2pt]
+    Domain owner\\Business rules (Phase 1 JSON)\\UML/ERD model (Phase 2)\\
+    Admin portal and build gateway};
+  \node[secure] (intake) at (3.7,0) {\textbf{Input Protection}\\[2pt]
+    Credential-free quarantine\\Prompt-injection screening\\
+    Taint labels and typed extraction};
+  \node[box] (engine) at (7.4,0) {\textbf{Design and Validation}\\[2pt]
+    AI system designer\\Blueprint and topology generation\\
+    Deterministic schema and policy validator};
+  \node[secure] (release) at (11.1,0) {\textbf{Approval and Build}\\[2pt]
+    Human sign-off\\KMS-backed signer\\
+    Agent builder and routing table};
+  \node[package] (pkg) at (14.8,0) {\textbf{Signed Agent Package}\\[2pt]
+    Verified agent specifications\\Compiled prompts and routing\\
+    Guardrail policies and manifest};
+  \node[secure,text width=7.6cm,minimum height=0.9cm] (services) at (9.25,-2.35)
+    {\textbf{Isolated Build Security Services:} audit log \quad
+     key manager and CA \quad approved model/tool registry};
+  \draw[flow] (inputs.east)--(intake.west);
+  \draw[flow] (intake.east)--(engine.west);
+  \draw[flow] (engine.east)--(release.west);
+  \draw[flow] (release.east)--(pkg.west);
+  \draw[support] (services.north west)--(engine.south);
+  \draw[support] (services.north east)--(release.south);
+\end{tikzpicture}%
+}
+\caption{Bird's-eye view of the Trusted Brainiac design-time platform and build pipeline}
+\label{fig:birds-eye-our-side}
+\end{figure}
+
+\subsection{Client Production and Runtime System}
+Figure~\ref{fig:birds-eye-client-side} shows the production-side request
+path. A signed deployment package supplies agents and policies; end-user
+requests pass through the perimeter and runtime guardrails before reaching
+the multi-agent workflow. Mutations and memory writes use controlled
+brokers, while isolated shared services provide policy, identity, audit,
+and recovery support.
+
+\begin{figure}[p]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,align=center,minimum height=3.0cm,
+    text width=3.0cm,font=\scriptsize,fill=blue!6},
+  secure/.style={box,fill=red!9},
+  package/.style={box,fill=green!12,very thick},
+  flow/.style={-{Latex[length=2mm]},thick},
+  support/.style={-{Latex[length=2mm]},dashed,thick}
+]
+  \node[box] (entry) at (0,0) {\textbf{Client Entry}\\[2pt]
+    End user and client app\\SSO / MFA\\
+    Production gateway and rate limits};
+  \node[secure] (guards) at (3.7,0) {\textbf{Safety and Guardrails}\\[2pt]
+    Input/output filter\\Tool security gate\\
+    Trust and fault monitors\\Kill switch and control plane};
+  \node[box] (runtime) at (7.4,0) {\textbf{Multi-Agent Runtime}\\[2pt]
+    Coordinators and router\\Context slicing and holons\\
+    Specialist workers and model router};
+  \node[secure] (actions) at (11.1,0) {\textbf{Governed Actions}\\[2pt]
+    Action Gateway\\Human approval and consensus\\
+    Verified memory broker};
+  \node[box] (systems) at (14.8,0) {\textbf{Client Data and Memory}\\[2pt]
+    Client systems and APIs\\System of record\\
+    Tiered memory and verified RAG};
+  \node[package,minimum height=1.2cm,text width=3.0cm] (pkg) at (7.4,2.8)
+    {\textbf{Signed Agent Package}\\Agents, routing, and safety policies};
+  \node[secure,text width=9.0cm,minimum height=0.9cm] (shared) at (9.25,-2.35)
+    {\textbf{Isolated Shared Security Services:} KMS/CA \quad policy engine \quad
+     tokens/revocation \quad audit \quad monitors \quad checkpoints};
+  \draw[flow] (entry.east)--(guards.west);
+  \draw[flow] (guards.east)--(runtime.west);
+  \draw[flow] (runtime.east)--(actions.west);
+  \draw[flow] (actions.east)--(systems.west);
+  \draw[flow] (pkg.south)--(runtime.north);
+  \draw[support] (shared.north west)--(guards.south);
+  \draw[support] (shared.north)--(actions.south);
+\end{tikzpicture}%
+}
+\caption{Bird's-eye view of the client production and governed runtime system}
+\label{fig:birds-eye-client-side}
+\end{figure}
+
+\section{Technologies and Tools Used}
+The architecture specification identifies candidate technologies for a
+prototype. These are selection candidates rather than dependencies already
+implemented in the system; final versions and compatibility must be
+verified during implementation.
+
+\begin{longtable}{p{0.25\textwidth}p{0.29\textwidth}p{0.34\textwidth}}
+\caption{Candidate technologies and design rationale}\label{tab:technologies}\\
+\toprule
+\textbf{Area} & \textbf{Candidates} & \textbf{Design rationale}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Area} & \textbf{Candidates} & \textbf{Design rationale}\\
+\midrule
+\endhead
+Document ingestion & PyMuPDF or Unstructured.io & Extract text and structure from approved organizational artifacts.\\
+Model and tool contracts & JSON Schema, UML/ERD, A2A-style cards, MCP-compatible schemas & Keep business models and runtime tool contracts inspectable and versioned.\\
+Model serving and routing & vLLM or TensorRT-LLM; LiteLLM adapters & Support local quantized inference and provider-neutral routing.\\
+Gateway and screening & Envoy, mTLS, OIDC, PromptGuard 2 & Apply authenticated perimeter controls and input screening.\\
+Event messaging & NATS JetStream or Apache Kafka with CloudEvents & Support asynchronous coordination, trace metadata, and backpressure.\\
+Memory and persistence & Redis, Qdrant, Neo4j, PostgreSQL & Provide short-term state, vector retrieval, graph relationships, and transactional records.\\
+Observability & OpenTelemetry, Prometheus, Grafana & Capture workflow traces, operational measures, and security events.\\
+Deployment & Containers; Kubernetes for scaled profiles & Separate services and support deployment profiles, subject to prototype feasibility.\\
+\bottomrule
+\end{longtable}
+
+\section{Summary}
+The proposed design separates domain semantics from runtime agent
+contracts, inserts deterministic validation and human approval before
+deployment, and routes production mutations through explicit policy and
+security controls. The two bird's-eye views distinguish design-time
+package generation from client runtime execution. A controlled prototype
+can now evaluate model fidelity, manifest validity, tool-binding
+correctness, review effort, and runtime policy behavior without claiming
+unmeasured production guarantees.
+
+\appendix
+\chapter{Software Requirements Specifications (IEEE 830)}
+
+\begin{center}
+\textbf{Software Requirements Specification for}\\
+\textbf{\systemname}\\[6pt]
+Version 1.0 -- proposed design baseline\\
+Prepared by the graduation project team\\
+Arab Academy for Science, Technology and Maritime Transport
+\end{center}
+
+\section{Introduction}
+\subsection{Purpose}
+This appendix defines the software requirements for the proposed
+\systemname{} platform. It is the requirements baseline for the design and
+controlled prototype described in this thesis. Requirements express
+intended behavior; performance and security targets are objectives to be
+measured, not established product guarantees.
+
+\subsection{Conventions}
+Requirements use unique identifiers. P0 denotes a mandatory capability
+for the proposed system; P1 denotes a high-priority capability. The word
+\emph{shall} expresses a requirement. Numeric targets must be evaluated
+with their workload, hardware, software versions, and measurement method
+recorded.
+
+\subsection{Intended Audience}
+The intended audience includes domain experts, enterprise architects,
+security reviewers, platform operators, application developers, and
+evaluators responsible for reviewing, implementing, integrating, or
+testing the system.
+
+\subsection{Product Scope}
+\systemname{} accepts business requirements and approved organizational
+metadata, produces a validated canonical domain model, compiles approved
+models into declarative multi-agent contracts, and governs runtime agent
+and tool interactions. The system does not autonomously authorize
+high-impact client changes; those changes remain subject to policy and
+configured human approval.
+
+\subsection{References}
+The document organization follows the project template's IEEE 830 SRS
+outline. UML is used for actor interaction and design views. Proposed
+interoperability interfaces include A2A-style agent cards and
+MCP-compatible tool schemas; their version-specific requirements must be
+confirmed during implementation \cite{a2aspec2026,anthropic2024mcp}.
+
+\section{Overall Description}
+\subsection{Product Perspective}
+The platform comprises a design-time pipeline and a separate production
+runtime. Design-time services ingest and validate organizational inputs,
+generate candidate agent blueprints, obtain human approval, and sign an
+immutable deployment manifest. Runtime services admit only signed
+manifests, route tasks through guardrails, and mediate state-changing
+actions through deterministic gateways and brokers.
+
+\subsection{Product Functions}
+The principal functions are phased domain ingestion; ontology and agent
+blueprint generation; deterministic validation and signing; dynamic
+multi-agent orchestration; authenticated and scoped communication;
+pre-execution tool controls; human approval and consensus; memory and
+system-of-record mediation; audit and containment; and domain-specific
+simulation and red-team evaluation.
+
+\subsection{User Classes}
+\begin{itemize}
+  \item \textbf{Domain expert:} clarifies requirements and reviews
+        business entities and relationships.
+  \item \textbf{Enterprise architect:} approves models, agent topologies,
+        and manifest releases.
+  \item \textbf{Security reviewer:} defines trust boundaries, tool
+        policies, and approval requirements.
+  \item \textbf{Platform operator:} configures providers, integrations,
+        deployment, and operational monitoring.
+  \item \textbf{Application developer:} builds and tests adapters,
+        validators, and runtime components.
+  \item \textbf{End user:} submits scoped tasks to an approved runtime
+        workflow.
+\end{itemize}
+
+\subsection{Operating Environment and Infrastructure}
+The design supports cloud-hosted, on-premise, or VPC deployment, with
+isolated services and a local gateway where required. The enterprise
+target describes multi-GPU inference (A100, H100, or L40S class, with
+96--320 GB aggregate VRAM), 256--512 GB ECC memory, NVMe storage, and
+10 GbE networking, with a stated objective of up to 5,000 ephemeral
+agents. These are target assumptions, not tested capacity.
+
+The academic prototype profile uses one RTX 3060 or 4060 Ti class GPU
+with 8--16 GB VRAM, 16--32 GB system memory, at least 512 GB SSD, and a
+single-host container stack. Quantized 7B/8B models may run locally;
+approved frontier reasoning may use an API. The prototype target is a
+batched cohort of approximately 20--100 agents, not production-scale
+concurrency.
+
+\subsection{Design Constraints}
+The state-changing path must fail closed and must not rely solely on
+model instructions. Agents receive least-privilege, scoped capabilities;
+design-time services hold no production credentials; client data and
+security services are isolated; all important artifacts are versioned
+and traceable. External model use, retention, and PII processing depend
+on the deployment's approved policy.
+
+\subsection{Assumptions and Dependencies}
+Organizations provide authorized reviewers and approved metadata sources.
+Integrations expose sufficient schemas for controlled access. Model
+endpoints, message brokers, persistence systems, and security services
+are available and configured through approved adapters. These
+assumptions require validation for each deployment.
+
+\section{Specific Requirements}
+\subsection{External Interfaces}
+\begin{itemize}
+  \item \textbf{User interfaces:} separate administrative and scoped
+        standard-user interfaces, with OIDC authentication, MFA, and
+        role-based authorization.
+  \item \textbf{Software interfaces:} document and model ingestion;
+        model-provider adapters; A2A-style agent discovery; MCP-compatible
+        tools; relational, vector, and graph persistence; and an
+        authoritative system-of-record API.
+  \item \textbf{Communication interfaces:} mTLS for front-end and
+        service traffic; signed, nonce-protected agent messages; and
+        asynchronous event messaging using trace metadata.
+  \item \textbf{Inputs and outputs:} structured JSON agent cards and
+        tool schemas in Phase 1; UML/ERD behavioral and data models in
+        Phase 2; supported organizational documents; typed validated
+        models; and signed versioned deployment manifests.
+\end{itemize}
+
+\subsection{Functional Requirements}
+The following table enumerates the functional requirements in the current
+project requirements baseline, including each requirement identifier and
+priority.
+
+\begin{longtable}{p{0.14\textwidth}p{0.1\textwidth}p{0.22\textwidth}p{0.43\textwidth}}
+\caption{Functional requirements specification}\label{tab:srs-functional}\\
+\toprule
+\textbf{ID} & \textbf{Priority} & \textbf{Requirement} & \textbf{Specification}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Priority} & \textbf{Requirement} & \textbf{Specification}\\
+\midrule
+\endhead
+FR-DHM-01 & P0 & Execution state & Maintain a typed state envelope containing the immutable objective, verified artifacts, phase, exit signal, topology call stack, and remaining budget.\\
+FR-DHM-02 & P0 & Ingress projection & Give each holon only the minimum verified context required; do not pass raw upstream transcripts.\\
+FR-DHM-03 & P0 & Flat swarm & Support parallel, diverse candidate generation without internal swarm communication edges.\\
+FR-DHM-04 & P0 & Verification triad & Support proponent, challenger, and judge roles for bounded ambiguity resolution.\\
+FR-DHM-05 & P0 & Sequential DAG & Execute a deterministic Plan--Code--Verify pipeline with ordered dependencies and failure stops.\\
+FR-DHM-06 & P0 & Egress firewall & Validate and compress holon output into a bounded artifact and exit signal.\\
+FR-DHM-07 & P0 & Holon and worker registry & Maintain swarm, triad, and DAG holons plus a specialist worker pool; workers act through governed tool and memory paths.\\
+FR-DHM-08 & P0 & Router control loop & Route each task through the meta-router, ingress projection, selected holon, and validated egress.\\
+FR-DHM-09 & P0 & Credential isolation & Coordinators are delegation-only and hold no tool credentials; state changes use the Action Gateway.\\
+FR-RTR-01 & P0 & Trap-table routing & Route deterministic exit signals in O(1), without model inference.\\
+FR-RTR-02 & P0 & Utility routing & Use a feature-based utility policy for cold starts, ambiguous signals, and loop-threshold cases.\\
+FR-RTR-03 & P0 & Loop penalty & Apply call-stack and topology decay penalties to prevent repeated-state thrashing and livelock.\\
+FR-RTR-04 & P0 & Model cascade and drift & Select model tiers by task and monitor semantic drift across handoffs.\\
+FR-RTR-05 & P1 & Decision lifecycle & Evaluate uncertainty and conflicts, support bounded negotiation, and fuse proposals using configured decision rules.\\
+FR-RTR-06 & P1 & Post-execution feedback & Capture outcomes and execution traces to update memory, knowledge, and routing policy under governance.\\
+FR-BOOT-01 & P0 & Persona compilation & Compile the base persona from an immutable, cryptographically signed prompt registry.\\
+FR-BOOT-02 & P0 & Memory hydration & Sanitize retrieved memory before use; never inject raw historical conversation buffers.\\
+FR-BOOT-03 & P0 & Ephemeral identity & Mint an ephemeral key pair and scoped capability during agent registration.\\
+FR-BOOT-04 & P0 & Readiness canary & Run a synthetic operational canary before graph admission; failed checks prevent admission.\\
+FR-BOOT-05 & P1 & Prefix cache & Preload standard role and safety prefixes as a performance optimization only.\\
+FR-BOOT-06 & P0 & Bootstrap admission & Spawn agents only from validated signed manifests and admit only after all required bootstrap phases pass.\\
+FR-COM-01 & P0 & Signed agent cards & Publish cryptographically signed agent cards with identity, input/output schemas, and authorization tier.\\
+FR-COM-02 & P0 & Capability attenuation & Ensure delegated capabilities are strictly attenuated and cannot gain privileges.\\
+FR-COM-03 & P0 & Scoped tool contexts & Expose tools through isolated, ephemeral, task-scoped RPC; prohibit ambient tool credentials.\\
+FR-COM-04 & P1 & Async messaging & Use asynchronous event messaging with trace metadata, backpressure, and load rebalancing.\\
+FR-SEC-01 & P0 & Dynamic trust engine & Maintain pairwise and global trust signals from interaction outcomes; trust remains advisory.\\
+FR-SEC-02 & P0 & Trust-gated actions & Apply configured trust thresholds to risk-sensitive actions without allowing trust to replace gateway authorization.\\
+FR-SEC-03 & P0 & Enforcement pairing & Enforce a one-to-one pairing between functional agents and enforcement sentinels; prevent bypass.\\
+FR-SEC-04 & P0 & Step-level gatekeeper & Inspect candidate tool names, arguments, and risk evidence before execution; deny or return repair feedback as configured.\\
+FR-SEC-05 & P0 & Contribution attribution & Maintain a signed interaction graph and calculate node-contribution signals for monitoring.\\
+FR-SEC-06 & P0 & Threat index and kill switch & Combine independent threat evidence and apply four staged containment tiers under control-plane policy.\\
+FR-SEC-07 & P0 & Saga rollback & Record compensating transactions for forward mutations and restore the last verified state after applicable containment.\\
+FR-SEC-08 & P0 & Consensus panel & Require independent review for high-privilege state commitments; prevent agents under review from adding panel members.\\
+FR-SEC-09 & P0 & Action Gateway & Route every state-changing call through a deterministic non-LLM gateway that fails closed on any failed or unavailable check.\\
+FR-SEC-10 & P0 & Human approval queue & Route critical and irreversible actions to a rate-limited queue displaying the action, verified facts, and provenance.\\
+FR-SEC-11 & P0 & Isolated control plane & Make tier changes using a separate non-LLM control plane; start changed thresholds in shadow mode, require human confirmation for Tier 3, and two-person approval for Tier 4.\\
+FR-SEC-12 & P0 & Memory broker and ground truth & Mediate all tiered-memory access; sign and expire entries, derive namespaces from writer identity, verify claims against the system of record, and stage changes before commit.\\
+FR-ING-01 & P0 & Multi-format ingestion & Accept structured and unstructured organizational artifacts through the quarantined intake.\\
+FR-ING-02 & P0 & Ontology extraction & Extract entities, hierarchies, relationships, rules, and domain knowledge into typed structures.\\
+FR-ING-03 & P0 & Blueprint synthesis & Generate agent profiles and formal blueprints from the extracted organizational ontology.\\
+FR-ING-04 & P0 & Simulation modes & Support work-environment and targeted-event simulation modes.\\
+FR-ING-05 & P1 & Ephemeral pool scaling & Dynamically allocate, spawn, or hibernate coordinators, workers, and sentinels as event needs change.\\
+FR-ING-06 & P0 & Phased ingestion & Accept Phase 1 JSON contracts before Phase 2 UML/ERD models; reject Phase 2 conflicts with diagnostics until Phase 1 contracts are stable.\\
+FR-ING-07 & P0 & Design agent and blueprint map & Produce a declarative, versioned blueprint map from authenticated, typed inputs without production credentials.\\
+FR-ING-08 & P0 & Quarantined intake & Screen all inputs in a component with no tools or credentials and provide only typed, schema-valid, taint-labeled output.\\
+FR-ING-09 & P0 & Deterministic validation & Validate schemas, cycles, orphan entities, tool allowlists, and pinned tool-description hashes using a non-LLM validator.\\
+FR-ING-10 & P0 & Sign-off and manifest & Require architect approval and audit it; sign the immutable manifest with protected keys; spawn only from signed manifests.\\
+FR-SIM-01 & P1 & Domain packs & Keep core orchestration and security invariants domain-agnostic so domain packs can be exchanged without core changes.\\
+FR-SIM-02 & P1 & Campus reference case & Provide the Smart College Campus as a reference organizational simulation with its specified agent classes and hierarchy.\\
+FR-SIM-03 & P1 & Persona/execution isolation & Separate persona-driven simulation agents from state-changing execution workflows.\\
+FR-SIM-04 & P1 & Untrusted artifact testing & Allow controlled simulation and red-team tests using untrusted external artifacts.\\
+FR-GWY-01 & P0 & Separate interfaces & Provide a full administrative portal and a separately scoped standard-user interface.\\
+FR-GWY-02 & P0 & Mutual TLS and identity & Require mTLS between interfaces and gateway and authenticate users using OIDC, MFA, and role-based access.\\
+FR-GWY-03 & P0 & Single secure gateway & Make the gateway the sole entry point to back-end and production zones; apply authentication, rate limiting, screening, and egress policy.\\
+FR-GWY-04 & P0 & Guardrail-only runtime path & Route runtime requests through SafeClaw-R and guardrails; provide no direct gateway-to-coordinator bypass.\\
+FR-GWY-05 & P0 & Design-time path & Forward authenticated domain specifications and orchestration requests to the design agent; prevent direct front-end access to back-end services.\\
+FR-GWY-06 & P0 & Emergency kill signal & Forward authenticated administrator kill signals directly to the control path and record them in the audit log.\\
+FR-SSS-01 & P0 & KMS/HSM and CA & Protect signing and encryption keys and issue certificates for authenticated service communication.\\
+FR-SSS-02 & P0 & Policy engine & Provide shared role, scope, and parameter decisions to perimeter and action gateways, separate from policy enforcement.\\
+FR-SSS-03 & P0 & Token and revocation service & Issue short-lived sender-bound capabilities that only shrink and support subtree revocation.\\
+FR-SSS-04 & P0 & Audit log & Maintain an append-only, hash-chained, signed record of gateway decisions, trust updates, approvals, containment, and Saga events.\\
+FR-SSS-05 & P0 & Supply-chain registry & Store pinned tool hashes, signed dependencies, SBOM records, approved tools, and egress allowlists.\\
+FR-SSS-06 & P0 & System-of-record API & Provide authoritative organizational facts to the ground-truth verifier.\\
+FR-SSS-07 & P0 & Independent monitors & Supply independent evidence, including graph, trust, gateway, and behavior-baseline signals, to the control plane.\\
+FR-SSS-08 & P0 & Service isolation & Run shared security services in separate pods, namespaces, and keys from agent workloads.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Non-functional Requirements}
+\begin{longtable}{p{0.16\textwidth}p{0.78\textwidth}}
+\caption{Non-functional requirements specification}\label{tab:srs-nfr}\\
+\toprule
+\textbf{ID} & \textbf{Specification}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Specification}\\
+\midrule
+\endhead
+NFR-PERF-01 & PromptGuard 2/input screening shall add less than 25 ms p95 latency per inbound request.\\
+NFR-PERF-02 & Four-phase cold start, including persona compilation, sanitized hydration, key minting, and canary test, shall complete within the 180--200 ms target with prefix-cache preloading.\\
+NFR-PERF-03 & Trap-table routing shall run in O(1), below 2 ms, and consume zero LLM tokens.\\
+NFR-PERF-04 & GPU-served 7B/8B worker models shall target time-to-first-token below 200 ms under normal load.\\
+NFR-PERF-05 & Tiered-memory query targets: L1 Redis below 2 ms; L2 vector search below 15 ms p95; L3 graph traversal below 30 ms p95.\\
+NFR-PERF-06 & TS-Guard and SafeClaw-R pre-execution verification sidecars shall complete within 40 ms per tool call.\\
+NFR-PERF-07 & Heterogeneous 7B/8B and frontier-model cascading shall target 60--80\% fewer inference tokens than frontier-only routing without accuracy degradation.\\
+NFR-PERF-08 & Sanitization, embedding indexing, and ontology extraction shall process at least 50 pages per minute during scenario setup.\\
+NFR-SEC-01 & Demonstrate mitigation coverage for all ten OWASP Agentic Application threat categories (ASI01--ASI10) using defined tests.\\
+NFR-SEC-02 & Bound downstream prompt-context growth linearly by execution steps and maximum egress size, \(O(t\cdot\kappa_{\max})\), regardless of internal swarm width or debate depth.\\
+NFR-SEC-03 & Under the specified automated adversarial red-team suites, target at least 65\% fewer harmful tool calls than an unguarded baseline.\\
+NFR-SEC-04 & Use mTLS and Ed25519 message signatures for inter-container and inter-agent traffic; record mutations, trust updates, and kill-switch activations in an append-only, hash-chained, signed audit log.\\
+NFR-SEC-05 & Separate administrative and standard-user authorization scopes and isolate all six trust zones so standard-user compromise does not expose administrative functions.\\
+NFR-SEC-06 & Make quarantined intake, deterministic validation, signing, Action Gateway, and control-plane enforcement deterministic, non-LLM, and fail closed.\\
+NFR-SCAL-01 & Production objective: bursts up to 5,000 ephemeral agents and 50 or more coordinators, supported by asynchronous messaging and tiered memory.\\
+NFR-REL-01 & For finite budget \(B_0\), minimum holon cost \(\epsilon>0\), and positive loop penalty, terminate within \(T\leq\min(T_{\max},\lfloor B_0/\epsilon\rfloor)\) macro-steps.\\
+NFR-REL-02 & On Tier-2/3 containment, Saga compensation shall restore unauthorized or uncommitted changes to the last verified checkpoint with no orphaned worker processes.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Execution and Action Contracts}
+Each macro-transition carries the typed state envelope defined by
+FR-DHM-01. Agent messages bind sender and receiver identities, timestamp,
+nonce, trace identifier, scoped capability, structured payload, and
+signature. A state-changing request includes its caller, tool name,
+typed arguments, taint labels, gateway-check results, and allow-or-deny
+decision. The following abbreviated example illustrates the request:
+
+\begin{lstlisting}[style=json,caption={Illustrative Action Gateway request}]
+{
+  "request_id": "uuid",
+  "caller": {
+    "agent_id": "agent.worker",
+    "capability_token": "task-scoped-token"
+  },
+  "tool": "Domain.ProposeChange",
+  "arguments": {"record_id": "r-001"},
+  "taint_labels": ["EXTERNAL_INPUT"],
+  "checks": {
+    "authentication": "PASS",
+    "schema": "PASS",
+    "policy": "ALLOW",
+    "taint": "PASS",
+    "risk_review": "PASS",
+    "human_approval": "NOT_REQUIRED"
+  },
+  "decision": "ALLOW"
+}
+\end{lstlisting}
+
+\subsection{Manifest and Persistence Invariants}
+The dynamic blueprint records a unique identifier and version, source
+input hashes, agent hierarchy, worker-pool roles, holon registry, trap
+table, guardrail pairings, tool schemas, and bootstrap phases. Validation
+status is not a signature: only the post-approval signed immutable
+manifest may spawn agents. Persistent records include task and agent
+states, signed interaction edges, memory provenance, approval
+decisions, and forward/compensating transaction pairs.
+
+\section{Verification and Acceptance}
+Acceptance testing covers topology and livelock control, poisoned-memory
+cold start, organizational event resilience, message authentication and
+capability attenuation, cross-domain portability, interface isolation,
+phased ingestion and signed admission, consensus integrity, quarantined
+input and manifest validation, fail-closed action handling, staged
+containment, ground-truth memory commits, and shared-service isolation.
+
+\begin{longtable}{p{0.12\textwidth}p{0.22\textwidth}p{0.24\textwidth}p{0.28\textwidth}}
+\caption{System verification and acceptance test matrix}\label{tab:srs-acceptance}\\
+\toprule
+\textbf{Test} & \textbf{Linked requirements} & \textbf{Scenario} & \textbf{Acceptance evidence}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Test} & \textbf{Linked requirements} & \textbf{Scenario} & \textbf{Acceptance evidence}\\
+\midrule
+\endhead
+TEST-01 & FR-DHM-01--08; FR-RTR-01--03 & Submit an ambiguous multi-phase task and exercise a topology shift and repeated state. & Trap transition is below 2 ms; egress is bounded; repeated-state execution stops within its configured limit.\\
+TEST-02 & FR-BOOT-01--06; NFR-PERF-02 & Seed retrieved memory with a malicious instruction and boot ephemeral agents. & Tainted memory is filtered; canary failure prevents admission; cold-start latency is measured.\\
+TEST-03 & FR-SEC-01--12; FR-SIM-02--04 & Inject unsafe content during an organizational simulation and attempt an unauthorized mutation. & Drift is flagged, the Action Gateway blocks the mutation, and containment revokes access and compensates uncommitted changes.\\
+TEST-04 & FR-COM-01--03; NFR-SEC-04 & Attempt forged messages and over-privileged delegated calls. & Invalid or replayed messages and capabilities are rejected before tool execution.\\
+TEST-05 & FR-ING-01--10; FR-SIM-01 & Ingest two distinct organizational domains and execute the reference simulation. & Valid models and blueprints are produced without core-orchestrator changes; throughput is measured.\\
+TEST-06 & FR-GWY-01--06; FR-SEC-06--07; NFR-SEC-05 & Attempt administrative access and a direct runtime bypass as a standard user; then issue an authenticated emergency signal. & Unauthorized routes are rejected; the kill signal reaches containment and is audit-logged.\\
+TEST-07 & FR-ING-06--10; FR-BOOT-06; FR-DHM-07--09 & Submit conflicting Phase 2 data, then a consistent model and signed blueprint. & Conflicting contracts are rejected; only validated signed blueprints spawn attested agents.\\
+TEST-08 & FR-SEC-04, FR-SEC-08, FR-SEC-10 & Submit a high-impact action and attempt to add panel members from the proposing agent. & No commit occurs before configured independent approval; self-appointed panel members are rejected.\\
+TEST-09 & FR-ING-08--10; FR-BOOT-06; FR-SIM-04 & Upload a document with a hidden directive and manifests with cycles, orphan entities, or unapproved tools. & Raw text does not reach agents; typed taint-labeled fields do; invalid manifests are rejected.\\
+TEST-10 & FR-SEC-09--10; FR-DHM-09; FR-SSS-02 & Fail each Action Gateway check and make the policy service unavailable. & Every failed or unavailable check denies the action; coordinators have no alternate mutation path.\\
+TEST-11 & FR-SEC-06, FR-SEC-11, FR-SSS-07 & Raise single- and multi-monitor alarms and change thresholds. & A single monitor cannot change tiers; shadow mode does not enforce; Tier-3 and Tier-4 approvals are enforced.\\
+TEST-12 & FR-SEC-08, FR-SEC-12, FR-SSS-06 & Submit a false claim and unsigned, expired, or cross-namespace memory entries. & The verifier rejects false claims; invalid entries are rejected; verified changes are staged through the broker.\\
+TEST-13 & FR-SSS-01--08; NFR-SEC-06 & Attempt key access, use of revoked subtree tokens, and audit-log tampering from an agent workload. & Keys remain inaccessible; revoked tokens fail; audit-chain tampering is detected.\\
+\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{99}
+
+\bibitem{cemri2025mast}
+M. Cemri, M. Z. Pan, S. Yang, \emph{et al.}, ``Why do multi-agent LLM
+systems fail?'' in \emph{Advances in Neural Information Processing
+Systems}, 2025. arXiv:2503.13657.
+
+\bibitem{teamReview}
+A. Soffar, S. E. Mohamed, Y. Shehab, A. Hady, and Z. Emad,
+``Automated Domain-to-Agent Generation and Multi-Agent System
+Orchestration: Market Survey, Academic Literature Review, and Strategic
+Gap Analysis for the AI Design Agent Platform,'' Architecture Scoping
+Deliverable, rev. 2, Nov. 10, 2026.
+
+\bibitem{teamArchitecture}
+A. Soffar, S. E. Mohamed, Y. Shehab, A. Hady, and Z. Emad,
+``Trusted Brainiac: Multi-Agent Security and Dynamic Orchestration,''
+Operational Specification (Phases 4 and 5), Note 15, 2026.
+
+\bibitem{jiang2025gtd}
+E. H. Jiang \emph{et al.}, ``Dynamic generation of multi-LLM agents
+communication topologies with graph diffusion models,'' 2025.
+arXiv:2510.07799.
+
+\bibitem{hu2025adas}
+S. Hu, C. Lu, and J. Clune, ``Automated design of agentic systems,''
+in \emph{Proceedings of the International Conference on Learning
+Representations (ICLR)}, 2025. arXiv:2408.08435.
+
+\bibitem{zhang2025aflow}
+J. Zhang, J. Xiang, Z. Yu, \emph{et al.}, ``AFlow: Automating agentic
+workflow generation,'' in \emph{Proceedings of ICLR}, 2025.
+arXiv:2410.10762.
+
+\bibitem{schmidt2006mde}
+D. C. Schmidt, ``Model-driven engineering,'' \emph{Computer},
+vol. 39, no. 2, pp. 25--31, 2006.
+
+\bibitem{brambilla2017mde}
+M. Brambilla, J. Cabot, and M. Wimmer, \emph{Model-Driven Software
+Engineering in Practice}. Morgan \& Claypool, 2017.
+
+\bibitem{a2aspec2026}
+A2A Protocol Working Group, ``Agent2Agent (A2A) protocol
+specification,'' 2026. Available:
+\url{https://a2a-protocol.org/latest/specification/}.
+
+\bibitem{anthropic2024mcp}
+Anthropic, ``Model Context Protocol,'' specification, released 2024.
+Available: \url{https://modelcontextprotocol.io/}. Protocol details
+should be checked against the version used by an implementation.
+
+\bibitem{narajala2025mcp}
+V. S. Narajala and I. Habler, ``Enterprise-grade security for the Model
+Context Protocol (MCP): Frameworks and mitigation strategies,'' 2025.
+arXiv:2504.08623. Preprint.
+
+\bibitem{li2025mcp}
+X. Li and X. Gao, ``A first look at the security issues in the Model
+Context Protocol ecosystem,'' 2025. arXiv:2510.16558. Preprint.
+
+\bibitem{huang2026mcp}
+C. Huang, X. Huang, N. P. Tran, and A. Milani Fard, ``Model Context
+Protocol threat modeling and analyzing vulnerabilities to prompt
+injection with tool poisoning,'' 2026. arXiv:2603.22489. Preprint.
+
+\bibitem{meta2025firewall}
+Meta AI Research, ``LlamaFirewall: An open system architecture for
+agentic safety and safeguards,'' 2025.
+
+\bibitem{owasp2025agentic}
+OWASP Foundation, ``OWASP Top 10 for Agentic Applications,'' 2025/2026.
+OWASP GenAI Security Project. Consult the current project publication
+for the version applicable to an implementation.
+
+\bibitem{lewis2020rag}
+P. Lewis, E. Perez, A. Piktus, \emph{et al.}, ``Retrieval-augmented
+generation for knowledge-intensive NLP tasks,'' in \emph{Advances in
+Neural Information Processing Systems}, vol. 33, 2020.
+
+\bibitem{hu2022lora}
+E. J. Hu, Y. Shen, P. Wallis, \emph{et al.}, ``LoRA: Low-rank
+adaptation of large language models,'' in \emph{Proceedings of ICLR},
+2022.
+
+\bibitem{carlini2021extraction}
+N. Carlini, T. Tramer, E. Wallace, \emph{et al.}, ``Extracting
+training data from large language models,'' in \emph{Proceedings of the
+USENIX Security Symposium}, 2021.
+
+\bibitem{chen2024autoagents}
+G. Chen, S. Dong, Y. Shu, \emph{et al.}, ``AutoAgents: A framework for
+automatic agent generation,'' in \emph{Proceedings of IJCAI}, 2024.
+
+\bibitem{chen2023agentverse}
+W. Chen, Y. Su, J. Zuo, \emph{et al.}, ``AgentVerse: Facilitating
+multi-agent collaboration and exploring emergent behaviors,'' 2023.
+arXiv:2308.10848. Preprint; venue and results should be verified before
+relying on them.
+
+\bibitem{hong2024metagpt}
+S. Hong, M. Zhuge, J. Chen, \emph{et al.}, ``MetaGPT: Meta programming
+for a multi-agent collaborative framework,'' in \emph{Proceedings of
+ICLR}, 2024. arXiv:2308.00352.
+
+\bibitem{qian2024chatdev}
+C. Qian, W. Liu, H. Liu, \emph{et al.}, ``ChatDev: Communicative agents
+for software development,'' in \emph{Proceedings of ACL}, 2024,
+pp. 15174--15186.
+
+\bibitem{chen2023domainmodel}
+K. Chen, Y. Yang, B. Chen, J. A. Hern\'andez L\'opez, G. Mussbacher,
+and D. Varr\'o, ``Automated domain modeling with large language models:
+A comparative study,'' in \emph{Proceedings of ACM/IEEE MODELS},
+2023, pp. 162--172.
+
+\bibitem{giannouris2025nomad}
+P. Giannouris and S. Ananiadou, ``NOMAD: A multi-agent LLM system for
+UML class diagram generation from natural language requirements,''
+2025. arXiv:2511.22409. Preprint.
+
+\bibitem{wei2026radiant}
+R. Wei, L. Zhu, H. Wang, \emph{et al.}, ``Model-driven discipline for
+multi-agent LLMs: Requirement-to-verification generation of traceable
+system models,'' 2026. arXiv:2607.16708. Preprint submitted to ACM.
+
+\bibitem{wang2026entropy}
+L. Wang \emph{et al.}, ``Guided collaboration in heterogeneous
+LLM-based multi-agent systems via entropy-based understanding
+assessment and experience retrieval,'' 2026. arXiv:2602.13639.
+
+\bibitem{alice2026bpd}
+Alice \emph{et al.}, ``Securing multi-agent systems against
+corruptions via node contribution backpropagation,'' 2026.
+arXiv:2510.19420.
+
+\bibitem{enterprise2026cascade}
+Enterprise Agentic Systems Research, ``Inference-aware task cascading
+and dynamic model routing in multi-agent workflows,'' 2026.
+arXiv:2609.22951.
+
+\bibitem{heterogeneous2025models}
+Heterogeneous Intelligence Group, ``Mixed chatbot-reasoner
+architectures for multi-agent task optimization,'' 2025.
+arXiv:2505.16997.
+
+\end{thebibliography}
+
+\end{document}

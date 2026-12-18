@@ -1,0 +1,79 @@
+flowchart LR
+    %% Color classes matching the draw.io diagram
+    classDef actor fill:#f1f5f9,stroke:#475569,stroke-width:1.8px,color:#0f172a
+    classDef core fill:#e0f2fe,stroke:#0284c7,stroke-width:1.6px,color:#0f172a
+    classDef gateway fill:#ede9fe,stroke:#7c3aed,stroke-width:1.8px,color:#0f172a
+    classDef security fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef infra fill:#f5f5f4,stroke:#78716c,stroke-width:1.5px,color:#1c1917
+    classDef package fill:#dcfce7,stroke:#15803d,stroke-width:2.5px,color:#052e16
+
+    subgraph S1A ["1A. Admin & Approval Control"]
+        direction LR
+        admin_team(["<b>Admin / AI Team</b><br/>Platform Operators"]):::actor
+        admin_portal("<b>Admin Portal</b><br/>SSO + MFA + Approvals"):::core
+        build_gw{{"<b>Build API Gateway</b><br/>Auth + Rate Limits (mTLS)"}}:::gateway
+    end
+
+    subgraph S1B ["1B. Organization Inputs"]
+        direction TB
+        org_owner(["<b>Organization Owner</b><br/>Domain Stakeholder"]):::actor
+        phase1_json[("<b>Phase 1: Business Rules</b><br/>Roles, Workflows & Policies (JSON)")]:::core
+        phase2_uml[("<b>Phase 2: Data Model</b><br/>Entities, Attributes & Methods (UML)")]:::core
+    end
+
+    subgraph S2 ["2. Input Protection"]
+        sanitizer("<b>Input Sanitizer</b><br/>Prompt-Injection Scanner & Taint Tagger"):::security
+    end
+
+    subgraph S3 ["3. Design & Build Engine (Our Back-End)"]
+        direction LR
+        designer("<b>AI System Designer</b><br/>Synthesizes Agent Roles, Holons & Routing"):::core
+        validator("<b>Rule & Schema Validator</b><br/>Checks Tiers, Tool Scope & Routing Loops"):::security
+        signer("<b>Human Sign-Off & Signer</b><br/>Manual Approval + JWS Signature"):::security
+        builder("<b>Agent Builder</b><br/>Compiles System Prompts & Trap Table"):::core
+        blueprints("<b>Industry Blueprint Library</b><br/>Reusable Roles & Domain Guardrail Rules"):::core
+    end
+
+    subgraph S4 ["4. Build Security Infrastructure (Isolated)"]
+        direction LR
+        build_audit("<b>Build Audit Log</b><br/>Immutable Build & Approval History"):::infra
+        kms("<b>Key Manager & CA</b><br/>Signing Keys & Certificates"):::infra
+        model_reg("<b>Model & Tool Registry</b><br/>Approved LLM & Tool Packages"):::infra
+    end
+
+    handoff_pkg[["<b>SIGNED DEPLOYMENT PACKAGE</b><br/>Verified Agent Specs, Compiled Prompts,<br/>Routing Table & Safety Policies"]]:::package
+
+    %% Organization Inputs
+    org_owner -->|"Business Rules"| phase1_json
+    org_owner -->|"UML Model"| phase2_uml
+    phase1_json <-->|"Cross-Check Links"| phase2_uml
+    phase1_json -->|"Raw Org Rules"| sanitizer
+    phase2_uml -->|"Raw Data Model"| sanitizer
+    sanitizer -->|"Clean Unified IR"| designer
+
+    %% Admin & Approval Flow
+    admin_team -->|"Commands"| admin_portal
+    admin_portal -->|"mTLS"| build_gw
+    build_gw -->|"Authorized Build Job"| designer
+    admin_portal ==>|"Human Approval Sign-Off"| signer
+
+    %% Core Design & Build Pipeline
+    designer -->|"Draft Topology"| validator
+    validator -.->|"Rule Violation Feedback (Retry)"| designer
+    validator -->|"Validated Topology"| signer
+    signer ==>|"Signed Manifest (JWS)"| builder
+    builder ==>|"Agent Specs, Prompts & Routing"| handoff_pkg
+
+    %% Industry Blueprints
+    designer <-->|"Org Diff / Base Blueprint"| blueprints
+    blueprints ==>|"Domain Guardrail & Policy Rules"| handoff_pkg
+
+    %% Isolated Build Security Infrastructure
+    validator -.->|"Validation Report"| build_audit
+    signer -.->|"Approval & Signature Log"| build_audit
+    kms -.->|"Signing Key"| signer
+    model_reg -.->|"Verified Models & Tools"| builder
+
+
+
+Client
