@@ -1,0 +1,968 @@
+{
+  "data_model": {
+    "entities": [
+      {
+        "id": "ent_AppointmentStatus",
+        "name": "AppointmentStatus",
+        "kind": "enum",
+        "attributes": [
+          {
+            "name": "SCHEDULED",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          },
+          {
+            "name": "CHECKED_IN",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          },
+          {
+            "name": "IN_PROGRESS",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          },
+          {
+            "name": "COMPLETED",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          },
+          {
+            "name": "CANCELLED",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          }
+        ],
+        "methods": []
+      },
+      {
+        "id": "ent_ClaimStatus",
+        "name": "ClaimStatus",
+        "kind": "enum",
+        "attributes": [
+          {
+            "name": "DRAFT",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          },
+          {
+            "name": "SUBMITTED",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          },
+          {
+            "name": "APPROVED",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          },
+          {
+            "name": "REJECTED",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          },
+          {
+            "name": "PAID",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          }
+        ],
+        "methods": []
+      },
+      {
+        "id": "ent_StaffRole",
+        "name": "StaffRole",
+        "kind": "enum",
+        "attributes": [
+          {
+            "name": "DOCTOR",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          },
+          {
+            "name": "NURSE",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          },
+          {
+            "name": "PHARMACIST",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          },
+          {
+            "name": "ADMIN",
+            "type": "enum_value",
+            "visibility": "unspecified"
+          }
+        ],
+        "methods": []
+      },
+      {
+        "id": "ent_Notifiable",
+        "name": "Notifiable",
+        "kind": "interface",
+        "attributes": [],
+        "methods": [
+          {
+            "name": "sendNotification",
+            "params": [
+              {
+                "name": "message",
+                "type": "String"
+              },
+              {
+                "name": "channel",
+                "type": "String"
+              }
+            ],
+            "returns": "Boolean",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_Billable",
+        "name": "Billable",
+        "kind": "interface",
+        "attributes": [],
+        "methods": [
+          {
+            "name": "calculateCharge",
+            "params": [],
+            "returns": "Decimal",
+            "visibility": "public"
+          },
+          {
+            "name": "generateLineItem",
+            "params": [],
+            "returns": "String",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_Person",
+        "name": "Person",
+        "kind": "abstract class",
+        "attributes": [
+          {
+            "name": "personId",
+            "type": "UUID",
+            "visibility": "protected"
+          },
+          {
+            "name": "fullName",
+            "type": "String",
+            "visibility": "protected"
+          },
+          {
+            "name": "email",
+            "type": "String",
+            "visibility": "protected"
+          },
+          {
+            "name": "phone",
+            "type": "String",
+            "visibility": "protected"
+          }
+        ],
+        "methods": [
+          {
+            "name": "getContactInfo",
+            "params": [],
+            "returns": "String",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_MedicalStaff",
+        "name": "MedicalStaff",
+        "kind": "abstract class",
+        "attributes": [
+          {
+            "name": "employeeId",
+            "type": "String",
+            "visibility": "protected"
+          },
+          {
+            "name": "role",
+            "type": "StaffRole",
+            "visibility": "protected"
+          },
+          {
+            "name": "licenseNumber",
+            "type": "String",
+            "visibility": "protected",
+            "sensitivity": "internal"
+          },
+          {
+            "name": "departmentCode",
+            "type": "String",
+            "visibility": "package"
+          }
+        ],
+        "methods": [
+          {
+            "name": "isOnDuty",
+            "params": [],
+            "returns": "Boolean",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_Doctor",
+        "name": "Doctor",
+        "kind": "class",
+        "attributes": [
+          {
+            "name": "specialization",
+            "type": "String",
+            "visibility": "private"
+          },
+          {
+            "name": "consultationFee",
+            "type": "Decimal",
+            "visibility": "private"
+          }
+        ],
+        "methods": [
+          {
+            "name": "diagnose",
+            "params": [
+              {
+                "name": "patient",
+                "type": "Patient"
+              },
+              {
+                "name": "notes",
+                "type": "String"
+              }
+            ],
+            "returns": "MedicalRecord",
+            "visibility": "public"
+          },
+          {
+            "name": "prescribe",
+            "params": [
+              {
+                "name": "patient",
+                "type": "Patient"
+              },
+              {
+                "name": "med",
+                "type": "Medication"
+              },
+              {
+                "name": "dosage",
+                "type": "String"
+              }
+            ],
+            "returns": "Prescription",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_Nurse",
+        "name": "Nurse",
+        "kind": "class",
+        "attributes": [
+          {
+            "name": "shiftType",
+            "type": "String",
+            "visibility": "private"
+          },
+          {
+            "name": "assignedWard",
+            "type": "String",
+            "visibility": "private"
+          }
+        ],
+        "methods": [
+          {
+            "name": "recordVitals",
+            "params": [
+              {
+                "name": "patient",
+                "type": "Patient"
+              },
+              {
+                "name": "temp",
+                "type": "Float"
+              },
+              {
+                "name": "bp",
+                "type": "String"
+              }
+            ],
+            "returns": "void",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_Patient",
+        "name": "Patient",
+        "kind": "class",
+        "attributes": [
+          {
+            "name": "patientId",
+            "type": "UUID",
+            "visibility": "private"
+          },
+          {
+            "name": "dateOfBirth",
+            "type": "Date",
+            "visibility": "private",
+            "sensitivity": "PII"
+          },
+          {
+            "name": "bloodType",
+            "type": "String",
+            "visibility": "private"
+          },
+          {
+            "name": "allergies",
+            "type": "List<String>",
+            "visibility": "private",
+            "sensitivity": "confidential"
+          }
+        ],
+        "methods": [
+          {
+            "name": "bookAppointment",
+            "params": [
+              {
+                "name": "doc",
+                "type": "Doctor"
+              },
+              {
+                "name": "slot",
+                "type": "DateTime"
+              }
+            ],
+            "returns": "Appointment",
+            "visibility": "public"
+          },
+          {
+            "name": "getHistory",
+            "params": [],
+            "returns": "List<MedicalRecord>",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_Department",
+        "name": "Department",
+        "kind": "class",
+        "attributes": [
+          {
+            "name": "deptId",
+            "type": "UUID",
+            "visibility": "private"
+          },
+          {
+            "name": "name",
+            "type": "String",
+            "visibility": "public"
+          },
+          {
+            "name": "floorNumber",
+            "type": "Int",
+            "visibility": "private"
+          }
+        ],
+        "methods": [
+          {
+            "name": "assignStaff",
+            "params": [
+              {
+                "name": "staff",
+                "type": "MedicalStaff"
+              }
+            ],
+            "returns": "void",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_Ward",
+        "name": "Ward",
+        "kind": "class",
+        "attributes": [
+          {
+            "name": "wardId",
+            "type": "String",
+            "visibility": "private"
+          },
+          {
+            "name": "capacity",
+            "type": "Int",
+            "visibility": "public"
+          },
+          {
+            "name": "occupiedBeds",
+            "type": "Int",
+            "visibility": "private"
+          }
+        ],
+        "methods": [
+          {
+            "name": "hasAvailableBed",
+            "params": [],
+            "returns": "Boolean",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_Appointment",
+        "name": "Appointment",
+        "kind": "class",
+        "attributes": [
+          {
+            "name": "appointmentId",
+            "type": "UUID",
+            "visibility": "private"
+          },
+          {
+            "name": "scheduledAt",
+            "type": "DateTime",
+            "visibility": "private"
+          },
+          {
+            "name": "status",
+            "type": "AppointmentStatus",
+            "visibility": "public"
+          }
+        ],
+        "methods": [
+          {
+            "name": "reschedule",
+            "params": [
+              {
+                "name": "newTime",
+                "type": "DateTime"
+              }
+            ],
+            "returns": "Boolean",
+            "visibility": "public"
+          },
+          {
+            "name": "cancel",
+            "params": [
+              {
+                "name": "reason",
+                "type": "String"
+              }
+            ],
+            "returns": "void",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_MedicalRecord",
+        "name": "MedicalRecord",
+        "kind": "class",
+        "attributes": [
+          {
+            "name": "recordId",
+            "type": "UUID",
+            "visibility": "private"
+          },
+          {
+            "name": "createdAt",
+            "type": "DateTime",
+            "visibility": "private"
+          },
+          {
+            "name": "diagnosisSummary",
+            "type": "String",
+            "visibility": "private",
+            "sensitivity": "confidential"
+          },
+          {
+            "name": "attachments",
+            "type": "List<String>",
+            "visibility": "private"
+          }
+        ],
+        "methods": [
+          {
+            "name": "appendNote",
+            "params": [
+              {
+                "name": "note",
+                "type": "String"
+              }
+            ],
+            "returns": "void",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_Prescription",
+        "name": "Prescription",
+        "kind": "class",
+        "attributes": [
+          {
+            "name": "prescriptionId",
+            "type": "UUID",
+            "visibility": "private"
+          },
+          {
+            "name": "issuedDate",
+            "type": "Date",
+            "visibility": "private"
+          },
+          {
+            "name": "dosageInstructions",
+            "type": "String",
+            "visibility": "private"
+          }
+        ],
+        "methods": [
+          {
+            "name": "isExpired",
+            "params": [],
+            "returns": "Boolean",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_Medication",
+        "name": "Medication",
+        "kind": "class",
+        "attributes": [
+          {
+            "name": "ndcCode",
+            "type": "String",
+            "visibility": "private"
+          },
+          {
+            "name": "name",
+            "type": "String",
+            "visibility": "public"
+          },
+          {
+            "name": "unitPrice",
+            "type": "Decimal",
+            "visibility": "private"
+          },
+          {
+            "name": "stockQty",
+            "type": "Int",
+            "visibility": "private"
+          }
+        ],
+        "methods": [
+          {
+            "name": "deductStock",
+            "params": [
+              {
+                "name": "qty",
+                "type": "Int"
+              }
+            ],
+            "returns": "Boolean",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_Invoice",
+        "name": "Invoice",
+        "kind": "class",
+        "attributes": [
+          {
+            "name": "invoiceId",
+            "type": "UUID",
+            "visibility": "private"
+          },
+          {
+            "name": "totalAmount",
+            "type": "Decimal",
+            "visibility": "private"
+          },
+          {
+            "name": "issuedAt",
+            "type": "DateTime",
+            "visibility": "private"
+          }
+        ],
+        "methods": [
+          {
+            "name": "addItem",
+            "params": [
+              {
+                "name": "item",
+                "type": "Billable"
+              }
+            ],
+            "returns": "void",
+            "visibility": "public"
+          },
+          {
+            "name": "markPaid",
+            "params": [],
+            "returns": "void",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_InsuranceClaim",
+        "name": "InsuranceClaim",
+        "kind": "class",
+        "attributes": [
+          {
+            "name": "claimId",
+            "type": "UUID",
+            "visibility": "private"
+          },
+          {
+            "name": "providerName",
+            "type": "String",
+            "visibility": "private"
+          },
+          {
+            "name": "status",
+            "type": "ClaimStatus",
+            "visibility": "public"
+          },
+          {
+            "name": "coveredAmount",
+            "type": "Decimal",
+            "visibility": "private",
+            "sensitivity": "confidential"
+          }
+        ],
+        "methods": [
+          {
+            "name": "submit",
+            "params": [],
+            "returns": "Boolean",
+            "visibility": "public"
+          }
+        ]
+      },
+      {
+        "id": "ent_AuditLog",
+        "name": "AuditLog",
+        "kind": "class",
+        "attributes": [],
+        "methods": []
+      }
+    ],
+    "relationships": [
+      {
+        "source": "ent_MedicalStaff",
+        "target": "ent_Person",
+        "type": "inheritance"
+      },
+      {
+        "source": "ent_Patient",
+        "target": "ent_Person",
+        "type": "inheritance"
+      },
+      {
+        "source": "ent_Doctor",
+        "target": "ent_MedicalStaff",
+        "type": "inheritance"
+      },
+      {
+        "source": "ent_Nurse",
+        "target": "ent_MedicalStaff",
+        "type": "inheritance"
+      },
+      {
+        "source": "ent_Patient",
+        "target": "ent_Notifiable",
+        "type": "realization"
+      },
+      {
+        "source": "ent_MedicalStaff",
+        "target": "ent_Notifiable",
+        "type": "realization"
+      },
+      {
+        "source": "ent_Appointment",
+        "target": "ent_Billable",
+        "type": "realization"
+      },
+      {
+        "source": "ent_Prescription",
+        "target": "ent_Billable",
+        "type": "realization"
+      },
+      {
+        "source": "ent_Department",
+        "target": "ent_Ward",
+        "type": "composition",
+        "source_multiplicity": "1",
+        "target_multiplicity": "1..*",
+        "label": "contains"
+      },
+      {
+        "source": "ent_Department",
+        "target": "ent_MedicalStaff",
+        "type": "aggregation",
+        "source_multiplicity": "1",
+        "target_multiplicity": "1..*",
+        "label": "employs"
+      },
+      {
+        "source": "ent_Patient",
+        "target": "ent_Appointment",
+        "type": "association",
+        "source_multiplicity": "1",
+        "target_multiplicity": "0..*",
+        "label": "books"
+      },
+      {
+        "source": "ent_Doctor",
+        "target": "ent_Appointment",
+        "type": "association",
+        "source_multiplicity": "1",
+        "target_multiplicity": "0..*",
+        "label": "conducts"
+      },
+      {
+        "source": "ent_Patient",
+        "target": "ent_MedicalRecord",
+        "type": "composition",
+        "source_multiplicity": "1",
+        "target_multiplicity": "0..*",
+        "label": "owns"
+      },
+      {
+        "source": "ent_Doctor",
+        "target": "ent_MedicalRecord",
+        "type": "association",
+        "source_multiplicity": "1",
+        "target_multiplicity": "0..*",
+        "label": "authors"
+      },
+      {
+        "source": "ent_Doctor",
+        "target": "ent_Prescription",
+        "type": "association",
+        "source_multiplicity": "1",
+        "target_multiplicity": "0..*",
+        "label": "writes"
+      },
+      {
+        "source": "ent_Prescription",
+        "target": "ent_Medication",
+        "type": "association",
+        "source_multiplicity": "1",
+        "target_multiplicity": "1..*",
+        "label": "references"
+      },
+      {
+        "source": "ent_Patient",
+        "target": "ent_Invoice",
+        "type": "association",
+        "source_multiplicity": "1",
+        "target_multiplicity": "0..*",
+        "label": "billed to"
+      },
+      {
+        "source": "ent_Invoice",
+        "target": "ent_Billable",
+        "type": "aggregation",
+        "source_multiplicity": "1",
+        "target_multiplicity": "1..*",
+        "label": "itemizes"
+      },
+      {
+        "source": "ent_Invoice",
+        "target": "ent_InsuranceClaim",
+        "type": "association",
+        "source_multiplicity": "1",
+        "target_multiplicity": "0..1",
+        "label": "settled by"
+      },
+      {
+        "source": "ent_MedicalRecord",
+        "target": "ent_AuditLog",
+        "type": "dependency",
+        "label": "logged in"
+      }
+    ]
+  },
+  "business_ops": {
+    "company": {
+      "name": "Meridian Health Network",
+      "domain": "healthcare-enterprise"
+    },
+    "roles": [
+      {
+        "id": "role_Patient",
+        "name": "Patient",
+        "description": "Books appointments and views personal medical records and invoices"
+      },
+      {
+        "id": "role_Doctor",
+        "name": "Doctor",
+        "description": "Conducts appointments, diagnoses patients, and writes prescriptions"
+      },
+      {
+        "id": "role_Nurse",
+        "name": "Nurse",
+        "description": "Records patient vitals and manages ward care"
+      },
+      {
+        "id": "role_Pharmacist",
+        "name": "Pharmacist",
+        "description": "Verifies prescriptions and manages medication stock"
+      },
+      {
+        "id": "role_BillingClerk",
+        "name": "BillingClerk",
+        "description": "Generates invoices and submits insurance claims"
+      }
+    ],
+    "visibility_policies": [
+      {
+        "id": "pol_Patient_dateOfBirth",
+        "entity_id": "ent_Patient",
+        "field_name": "dateOfBirth",
+        "sensitivity": "PII",
+        "allowed_role_ids": [
+          "role_Patient",
+          "role_Doctor",
+          "role_Nurse",
+          "role_BillingClerk"
+        ]
+      },
+      {
+        "id": "pol_Patient_allergies",
+        "entity_id": "ent_Patient",
+        "field_name": "allergies",
+        "sensitivity": "confidential",
+        "allowed_role_ids": [
+          "role_Patient",
+          "role_Doctor",
+          "role_Nurse",
+          "role_Pharmacist"
+        ]
+      },
+      {
+        "id": "pol_MedicalRecord_diagnosisSummary",
+        "entity_id": "ent_MedicalRecord",
+        "field_name": "diagnosisSummary",
+        "sensitivity": "confidential",
+        "allowed_role_ids": [
+          "role_Patient",
+          "role_Doctor",
+          "role_Nurse"
+        ]
+      },
+      {
+        "id": "pol_MedicalStaff_licenseNumber",
+        "entity_id": "ent_MedicalStaff",
+        "field_name": "licenseNumber",
+        "sensitivity": "internal",
+        "allowed_role_ids": [
+          "role_Doctor",
+          "role_Nurse",
+          "role_Pharmacist"
+        ]
+      },
+      {
+        "id": "pol_InsuranceClaim_coveredAmount",
+        "entity_id": "ent_InsuranceClaim",
+        "field_name": "coveredAmount",
+        "sensitivity": "confidential",
+        "allowed_role_ids": [
+          "role_Patient",
+          "role_BillingClerk"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "id": "wf_ClinicalConsultation",
+        "name": "ClinicalConsultation",
+        "trigger": "Patient checks in for a scheduled appointment",
+        "allowed_role_ids": [
+          "role_Doctor",
+          "role_Nurse"
+        ],
+        "steps": [
+          {
+            "action": "record_patient_vitals",
+            "target_entity_id": "ent_Nurse",
+            "method_name": "recordVitals"
+          },
+          {
+            "action": "create_diagnosis",
+            "target_entity_id": "ent_Doctor",
+            "method_name": "diagnose"
+          },
+          {
+            "action": "issue_prescription",
+            "target_entity_id": "ent_Doctor",
+            "method_name": "prescribe"
+          }
+        ]
+      },
+      {
+        "id": "wf_DispenseMedication",
+        "name": "DispenseMedication",
+        "trigger": "Pharmacist fulfills a doctor's prescription",
+        "allowed_role_ids": [
+          "role_Pharmacist"
+        ],
+        "steps": [
+          {
+            "action": "check_expiration",
+            "target_entity_id": "ent_Prescription",
+            "method_name": "isExpired"
+          },
+          {
+            "action": "deduct_inventory",
+            "target_entity_id": "ent_Medication",
+            "method_name": "deductStock"
+          }
+        ]
+      },
+      {
+        "id": "wf_SettlePatientBilling",
+        "name": "SettlePatientBilling",
+        "trigger": "Appointment completes and charges are finalized",
+        "allowed_role_ids": [
+          "role_BillingClerk"
+        ],
+        "steps": [
+          {
+            "action": "add_billable_item",
+            "target_entity_id": "ent_Invoice",
+            "method_name": "addItem"
+          },
+          {
+            "action": "submit_insurance_claim",
+            "target_entity_id": "ent_InsuranceClaim",
+            "method_name": "submit"
+          },
+          {
+            "action": "mark_invoice_paid",
+            "target_entity_id": "ent_Invoice",
+            "method_name": "markPaid"
+          }
+        ]
+      }
+    ]
+  },
+  "audit": {
+    "uml_source": "hospital_enterprise.puml",
+    "json_source": "hospital_enterprise_ops.json",
+    "warnings": []
+  }
+}

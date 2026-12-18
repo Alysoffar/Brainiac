@@ -1,0 +1,132 @@
+{
+  "blueprint_id": "higher_education_v1",
+  "industry": "higher-education",
+  "domain_aliases": ["college", "university", "smart-campus", "education"],
+  "version": "1.2.0",
+  "description": "General college/university organizational architecture.",
+  "standard_roles": [
+    {
+      "role_id": "student",
+      "name": "Student",
+      "department": "Academic Affairs",
+      "description": "Enrolled learner participating in courses and advising.",
+      "standard_responsibilities": ["course_enrollment", "assignment_submission", "advising_request"]
+    },
+    {
+      "role_id": "faculty",
+      "name": "Faculty",
+      "department": "Academic Affairs",
+      "description": "Instructor responsible for teaching and grading.",
+      "standard_responsibilities": ["course_instruction", "grade_submission"]
+    },
+    {
+      "role_id": "advisor",
+      "name": "Advisor",
+      "department": "Student Services",
+      "description": "Guides students on degree progress and enrollment exceptions.",
+      "standard_responsibilities": ["degree_audit", "enrollment_override_review"]
+    },
+    {
+      "role_id": "registrar",
+      "name": "Registrar",
+      "department": "Administration",
+      "description": "Authoritative record keeper for enrollment and transcripts.",
+      "standard_responsibilities": ["official_enrollment_commit", "transcript_issuance"]
+    }
+  ],
+  "standard_entities": ["Student", "Faculty", "Advisor", "Course", "Enrollment", "Grade"],
+  "standard_workflows": [
+    {
+      "workflow_id": "course_enrollment",
+      "name": "CourseEnrollment",
+      "participating_role_ids": ["student", "advisor", "registrar"],
+      "core_entities": ["Student", "Course", "Enrollment"],
+      "requires_consensus": false
+    },
+    {
+      "workflow_id": "grade_dispute",
+      "name": "GradeDispute",
+      "participating_role_ids": ["student", "faculty", "advisor", "registrar"],
+      "core_entities": ["Student", "Course", "Grade"],
+      "requires_consensus": true
+    }
+  ],
+  "default_agents": [
+    {
+      "agent_id": "campus_dean_coord",
+      "role": "CampusDean",
+      "mapped_blueprint_role_id": null,
+      "tier": "tier_1_coordinator",
+      "specialty": null,
+      "description": "Routes campus workflows through academic operations.",
+      "allowed_tool_ids": [],
+      "delegates_to": ["academic_ops_coord"]
+    },
+    {
+      "agent_id": "academic_ops_coord",
+      "role": "AcademicOperationsCoordinator",
+      "mapped_blueprint_role_id": null,
+      "tier": "tier_2_coordinator",
+      "specialty": null,
+      "description": "Coordinates academic, advising, and registrar workers.",
+      "allowed_tool_ids": [],
+      "delegates_to": ["student_worker", "faculty_worker", "advisor_worker", "registrar_worker"]
+    },
+    {
+      "agent_id": "student_worker",
+      "role": "Student",
+      "mapped_blueprint_role_id": "student",
+      "tier": "tier_3_worker",
+      "specialty": "memory_specialist",
+      "description": "Submits course enrollments and advising requests.",
+      "allowed_tool_ids": ["Student.enroll", "Enrollment.request"],
+      "delegates_to": []
+    },
+    {
+      "agent_id": "faculty_worker",
+      "role": "Faculty",
+      "mapped_blueprint_role_id": "faculty",
+      "tier": "tier_3_worker",
+      "specialty": "analytical_reasoner",
+      "description": "Delivers instruction and submits course grades.",
+      "allowed_tool_ids": ["Course.instruct", "Grade.submit"],
+      "delegates_to": []
+    },
+    {
+      "agent_id": "advisor_worker",
+      "role": "Advisor",
+      "mapped_blueprint_role_id": "advisor",
+      "tier": "tier_3_worker",
+      "specialty": "analytical_reasoner",
+      "description": "Audits degree progress and enrollment overrides.",
+      "allowed_tool_ids": ["Advisor.auditDegree", "Enrollment.approveOverride"],
+      "delegates_to": []
+    },
+    {
+      "agent_id": "registrar_worker",
+      "role": "Registrar",
+      "mapped_blueprint_role_id": "registrar",
+      "tier": "tier_3_worker",
+      "specialty": "memory_specialist",
+      "description": "Commits official enrollments and issues transcripts.",
+      "allowed_tool_ids": ["Enrollment.commit", "Student.issueTranscript"],
+      "delegates_to": []
+    }
+  ],
+  "default_holons": [
+    {
+      "holon_id": "course_enrollment_holon",
+      "holon_type": "sequential_dag",
+      "description": "Standard student advising and enrollment pipeline.",
+      "member_agent_ids": ["student_worker", "advisor_worker", "registrar_worker"],
+      "max_artifact_tokens": 1024
+    },
+    {
+      "holon_id": "grade_dispute_holon",
+      "holon_type": "adversarial_triad",
+      "description": "Consensus grade dispute review across academic roles.",
+      "member_agent_ids": ["student_worker", "faculty_worker", "advisor_worker", "registrar_worker"],
+      "max_artifact_tokens": 1024
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "blueprint_id": "healthcare_v1",
+  "industry": "healthcare",
+  "domain_aliases": ["healthcare-enterprise", "hospital", "clinic"],
+  "version": "1.2.0",
+  "description": "General hospital/healthcare organizational architecture.",
+  "standard_roles": [
+    {
+      "role_id": "patient",
+      "name": "Patient",
+      "department": "Clinical",
+      "description": "Receives medical care and manages appointments.",
+      "standard_responsibilities": ["book_appointment", "view_records"]
+    },
+    {
+      "role_id": "doctor",
+      "name": "Doctor",
+      "department": "Clinical",
+      "description": "Diagnoses patients and issues prescriptions.",
+      "standard_responsibilities": ["diagnose", "prescribe"]
+    },
+    {
+      "role_id": "nurse",
+      "name": "Nurse",
+      "department": "Clinical",
+      "description": "Records vitals and provides ward care.",
+      "standard_responsibilities": ["record_vitals"]
+    }
+  ],
+  "standard_entities": ["Patient", "Doctor", "Nurse", "Appointment", "MedicalRecord", "Prescription"],
+  "standard_workflows": [
+    {
+      "workflow_id": "clinical_consultation",
+      "name": "ClinicalConsultation",
+      "participating_role_ids": ["doctor", "nurse"],
+      "core_entities": ["Patient", "Appointment", "MedicalRecord"],
+      "requires_consensus": false
+    }
+  ],
+  "default_agents": [
+    {
+      "agent_id": "hospital_director_coord",
+      "role": "HospitalDirector",
+      "mapped_blueprint_role_id": null,
+      "tier": "tier_1_coordinator",
+      "specialty": null,
+      "description": "Routes hospital workflows through clinical operations.",
+      "allowed_tool_ids": [],
+      "delegates_to": ["clinical_ops_coord"]
+    },
+    {
+      "agent_id": "clinical_ops_coord",
+      "role": "ClinicalOperationsCoordinator",
+      "mapped_blueprint_role_id": null,
+      "tier": "tier_2_coordinator",
+      "specialty": null,
+      "description": "Coordinates clinical and operational healthcare workers.",
+      "allowed_tool_ids": [],
+      "delegates_to": ["patient_worker", "nurse_worker", "doctor_worker"]
+    },
+    {
+      "agent_id": "patient_worker",
+      "role": "Patient",
+      "mapped_blueprint_role_id": "patient",
+      "tier": "tier_3_worker",
+      "specialty": "memory_specialist",
+      "description": "Books appointments and retrieves patient records.",
+      "allowed_tool_ids": ["Patient.bookAppointment", "Patient.getHistory"],
+      "delegates_to": []
+    },
+    {
+      "agent_id": "nurse_worker",
+      "role": "Nurse",
+      "mapped_blueprint_role_id": "nurse",
+      "tier": "tier_3_worker",
+      "specialty": "memory_specialist",
+      "description": "Records patient vitals during clinical intake.",
+      "allowed_tool_ids": ["Nurse.recordVitals"],
+      "delegates_to": []
+    },
+    {
+      "agent_id": "doctor_worker",
+      "role": "Doctor",
+      "mapped_blueprint_role_id": "doctor",
+      "tier": "tier_3_worker",
+      "specialty": "analytical_reasoner",
+      "description": "Diagnoses patients and issues prescriptions.",
+      "allowed_tool_ids": ["Doctor.diagnose", "Doctor.prescribe", "MedicalRecord.appendNote"],
+      "delegates_to": []
+    }
+  ],
+  "default_holons": [
+    {
+      "holon_id": "clinical_consultation_holon",
+      "holon_type": "sequential_dag",
+      "description": "Standard clinical intake, diagnosis, and prescription pipeline.",
+      "member_agent_ids": ["patient_worker", "nurse_worker", "doctor_worker"],
+      "max_artifact_tokens": 1024
+    }
+  ]
+}
