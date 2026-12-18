@@ -1,0 +1,28 @@
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{Standards and their application in the thesis}}{3}{table.1.1}%
+\contentsline {table}{\numberline {1.2}{Project Business Model Canvas}}{4}{table.1.2}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{Research questions guiding the review}}{8}{table.3.1}%
+\contentsline {table}{\numberline {3.2}{Representative similar systems and their characteristics}}{11}{table.3.2}%
+\contentsline {table}{\numberline {3.3}{Comparative synthesis of relevant approaches}}{11}{table.3.3}%
+\contentsline {table}{\numberline {3.4}{Research gaps motivating the project}}{12}{table.3.4}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{Functional requirements}}{14}{table.4.1}%
+\contentsline {table}{\numberline {4.2}{Non-functional requirements}}{15}{table.4.2}%
+\contentsline {table}{\numberline {4.3}{Performance, security, and reliability targets}}{17}{table.4.3}%
+\contentsline {table}{\numberline {4.4}{Use case specification: compile a greenfield domain}}{17}{table.4.4}%
+\contentsline {table}{\numberline {4.5}{Use case specification: import a brownfield domain}}{18}{table.4.5}%
+\contentsline {table}{\numberline {4.6}{Use case specification: execute a governed agent task}}{18}{table.4.6}%
+\contentsline {table}{\numberline {4.7}{Threat interfaces and proposed control points}}{19}{table.4.7}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{Design alternatives and rationale}}{22}{table.5.1}%
+\contentsline {table}{\numberline {5.2}{Proposed prototype evaluation metrics}}{23}{table.5.2}%
+\contentsline {table}{\numberline {5.3}{Core runtime agent archetypes}}{26}{table.5.3}%
+\contentsline {table}{\numberline {5.4}{Metadata-to-design and persistence mapping}}{29}{table.5.4}%
+\contentsline {table}{\numberline {5.5}{Proposed software design patterns}}{30}{table.5.5}%
+\contentsline {table}{\numberline {5.6}{Candidate technologies and design rationale}}{31}{table.5.6}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{Functional requirements specification}}{37}{table.A.1}%
+\contentsline {table}{\numberline {A.2}{Non-functional requirements specification}}{41}{table.A.2}%
+\contentsline {table}{\numberline {A.3}{System verification and acceptance test matrix}}{43}{table.A.3}%

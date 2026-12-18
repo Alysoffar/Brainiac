@@ -1,0 +1,110 @@
+flowchart LR
+    %% Color classes matching the draw.io diagram
+    classDef actor fill:#f1f5f9,stroke:#475569,stroke-width:1.8px,color:#0f172a
+    classDef core fill:#e0f2fe,stroke:#0284c7,stroke-width:1.6px,color:#0f172a
+    classDef gateway fill:#ede9fe,stroke:#7c3aed,stroke-width:1.8px,color:#0f172a
+    classDef guardrail fill:#ffe4e6,stroke:#e11d48,stroke-width:1.8px,color:#0f172a
+    classDef security fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    classDef infra fill:#f5f5f4,stroke:#78716c,stroke-width:1.5px,color:#1c1917
+    classDef package fill:#dcfce7,stroke:#15803d,stroke-width:2.5px,color:#052e16
+
+    pkg_in[["<b>SIGNED DEPLOYMENT PACKAGE</b><br/>From Our Platform (Signed Agents, Routing & Policies)"]]:::package
+
+    subgraph C1 ["1. Client Entry & Perimeter"]
+        direction TB
+        end_user(["<b>Client End User</b><br/>Doctor, Student, Staff, etc."]):::actor
+        user_app("<b>Client User App</b><br/>Web / Mobile UI (SSO + MFA)"):::core
+        prod_gw{{"<b>Production Gateway</b><br/>Auth, WAF & Rate Limits"}}:::gateway
+    end
+
+    subgraph C2 ["2. Always-On Safety & Guardrails"]
+        direction TB
+        safety_filter("<b>Input / Output Safety Filter</b><br/>Blocks Bad Prompts & Data Leaks"):::guardrail
+        fault_tracker("<b>Fault Attribution Tracker</b><br/>Identifies Root-Cause Agent"):::guardrail
+        trust_scorer("<b>Agent Trust Scorer</b><br/>Live Agent Reliability Score"):::guardrail
+        kill_switch("<b>4-Tier Kill Switch</b><br/>Halts Threats & Triggers Rollback"):::guardrail
+        tool_gate("<b>Tool Security Gate</b><br/>Checks Tool Intent & Scope"):::guardrail
+        control_plane("<b>Out-of-Band Control Plane</b><br/>Non-AI Emergency Stop & Lockout"):::security
+    end
+
+    subgraph C3 ["3. Live Multi-Agent Runtime"]
+        direction TB
+        coords("<b>Tier 1 & 2 Coordinators</b><br/>Delegate Only · Zero Tools"):::core
+        router("<b>Workflow Router</b><br/>Fast Trap-Table + Utility Fallback"):::core
+        firewall("<b>Output Compressor & Wiper</b><br/>Caps Summary & Deletes Raw Chat"):::core
+        approval_q("<b>Human Approval Queue</b><br/>Sign-Off for High-Risk Actions"):::security
+        slicer("<b>Context Slicer</b><br/>Minimal Scoped Working Memory"):::core
+        teams("<b>Agent Teams (Holons)</b><br/>Pipeline · Swarm · Debate"):::core
+        action_gw("<b>Tool Execution Gateway</b><br/>Runs Approved Tool Calls"):::security
+        model_router("<b>Smart Model Router</b><br/>Fast Small vs. Frontier LLM"):::core
+        workers("<b>Tier 3 Specialist Workers</b><br/>Memory · Analyst · Coder"):::core
+    end
+
+    subgraph C4 ["4. Memory & Client Systems"]
+        direction LR
+        client_sys("<b>Client Systems & APIs</b><br/>Hospital EHR, ERP, Campus DB"):::core
+        fact_check("<b>Fact & Integrity Staging</b><br/>Verifies Against Ground Truth"):::security
+        mem_verifier("<b>Memory Poisoning Check</b><br/>Blocks Tainted Memory Writes"):::security
+        tiered_mem[("<b>Tiered Memory & RAG</b><br/>Short (L1) · Vector (L2) · Graph (L3)")]:::core
+    end
+
+    subgraph C5 ["5. Production Security Infrastructure (Isolated)"]
+        direction LR
+        checkpoints("<b>Workflow Checkpoints</b><br/>Safe-State Rollback Snapshots"):::infra
+        policy_eng("<b>Policy Engine</b><br/>Allow / Deny Access Rules"):::infra
+        token_svc("<b>Token & Revocation</b><br/>Short-Lived Scoped Keys"):::infra
+        sor("<b>System of Record</b><br/>Ground-Truth Database"):::infra
+        prod_audit("<b>Production Audit Log</b><br/>All Actions, Approvals & Alerts"):::infra
+    end
+
+    %% Deployment Package Handoff
+    pkg_in ==>|"Active Safety Policies"| safety_filter
+    pkg_in ==>|"Signed Agents & Routing Table"| coords
+
+    %% Client Entry & Main Request Flow
+    end_user <-->|"Task / Answer"| user_app
+    user_app <-->|"Signed Request (mTLS)"| prod_gw
+    prod_gw <-->|"Verified Prompt / Final Answer"| safety_filter
+    safety_filter <-->|"Clean Task / Final Result"| coords
+
+    %% Core DHMT Runtime Loop
+    coords <-->|"Task + Allowed Scope"| router
+    router -->|"Activate Next Team"| slicer
+    slicer -->|"Scoped Context Slice"| teams
+    teams -->|"Raw Team Transcript"| firewall
+    firewall -->|"Compressed Summary + Exit Signal"| router
+
+    %% Workers, Model Routing & Governed Tool Execution
+    teams -->|"Assigned Sub-Tasks"| workers
+    workers <-->|"Prompt / LLM Output"| model_router
+    workers <-->|"Tool Call Request / Result"| action_gw
+    action_gw <==>|"High-Risk Action / Sign-Off"| approval_q
+    action_gw <-->|"Scope & Safety Check"| tool_gate
+
+    %% Guardrails, Telemetry & Kill Switch
+    firewall -.->|"Execution Trace"| fault_tracker
+    workers -.->|"Success / Failure Outcome"| trust_scorer
+    fault_tracker -.->|"Blame Score"| kill_switch
+    trust_scorer -.->|"Trust Score"| kill_switch
+    kill_switch -.->|"Halt / Isolate"| control_plane
+    control_plane -.->|"Hard Stop & Lockout"| action_gw
+    kill_switch -.->|"Emergency Alert"| prod_gw
+
+    %% Memory & Client Systems
+    action_gw ==>|"Authorized Action"| client_sys
+    workers -->|"Proposed Memory Write"| mem_verifier
+    mem_verifier ==>|"Clean Verified Memory"| tiered_mem
+    tiered_mem -->|"Relevant Context"| slicer
+    workers -->|"Proposed Data Update"| fact_check
+    fact_check ==>|"Verified Record Write"| client_sys
+
+    %% Isolated Production Security Infrastructure
+    kill_switch -.->|"Restore Last Safe State"| checkpoints
+    policy_eng -.->|"Allow / Deny Policy"| tool_gate
+    token_svc -.->|"Short-Lived Token"| action_gw
+    fact_check <-.->|"Ground-Truth Check"| sor
+    action_gw -.->|"Action & Approval Log"| prod_audit
+    kill_switch -.->|"Incident Record"| prod_audit
+
+
+production
