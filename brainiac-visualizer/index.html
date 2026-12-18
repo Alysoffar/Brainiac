@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trusted Brainiac — 3D Star System & 2D Architecture Blueprint</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b1120' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffb545'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles/main.css" />
+
+  <!-- Zero-build 2D Architecture Schematic Stack (Cytoscape + ELK Layered Orthogonal Engine) -->
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.35.1/dist/cytoscape.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/elkjs@0.12.2/lib/elk.bundled.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape-elk@2.4.0/dist/cytoscape-elk.min.js"></script>
+
+  <!-- Zero-build 3D Star System Stack (Three.js r172 ES Modules) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Top-Center Segmented View Switcher -->
+  <nav id="view-switcher" class="view-switcher" aria-label="Visualization Mode Switcher"></nav>
+
+  <!-- 3D WebGL + CSS2D Mount -->
+  <div id="viewport" aria-label="3D Agent Solar System Viewport"></div>
+
+  <!-- 2D Publication-Grade Architecture Blueprint Mount -->
+  <div id="blueprint-stage" class="blueprint-stage paper-light hidden" aria-label="2D Architecture Blueprint Canvas">
+    <div id="cy-blueprint" class="cy-mount"></div>
+  </div>
+
+  <!-- Top-Left Glassmorphism HUD (Shared across 3D & 2D) -->
+  <aside id="hud-controls" class="glass-panel hud-panel"></aside>
+
+  <!-- Floating 2D Blueprint Toolbar -->
+  <div id="blueprint-toolbar" class="glass-panel blueprint-toolbar hidden" aria-label="2D Blueprint Controls"></div>
+
+  <!-- Right Glassmorphism Inspector Drawer (Shared across 3D & 2D) -->
+  <aside id="inspector-drawer" class="glass-panel inspector-panel hidden" aria-live="polite"></aside>
+
+  <!-- Bottom-Left 3D Celestial Legend -->
+  <div id="legend-bar" class="glass-panel legend-panel">
+    <div class="legend-item"><span class="swatch sun"></span>Tier 1 Sun</div>
+    <div class="legend-item"><span class="swatch tier2"></span>Tier 2 Planet</div>
+    <div class="legend-item"><span class="swatch analytical"></span>Analytical Worker</div>
+    <div class="legend-item"><span class="swatch memory"></span>Memory Worker</div>
+    <div class="legend-item"><span class="swatch coder"></span>Sandbox Coder</div>
+    <div class="legend-item"><span class="swatch custom-ring"></span>Custom Org Role</div>
+    <div class="legend-item"><span class="swatch moon"></span>Tool Moon</div>
+    <div class="legend-item"><span class="swatch hyperlane"></span>DHMT Hyperlane</div>
+  </div>
+
+  <!-- Bottom-Left 2D Architectural Schematic Legend -->
+  <div id="blueprint-legend" class="glass-panel legend-panel blueprint-legend hidden">
+    <div class="legend-item"><span class="bp-swatch coord"></span>Coordinator (0 Tools)</div>
+    <div class="legend-item"><span class="bp-swatch analytical"></span>Analytical</div>
+    <div class="legend-item"><span class="bp-swatch memory"></span>Memory</div>
+    <div class="legend-item"><span class="bp-swatch coder"></span>Sandbox Coder</div>
+    <div class="legend-item"><span class="bp-swatch holon"></span>Holon Container</div>
+    <div class="legend-item"><span class="bp-swatch delegation"></span>delegates_to</div>
+    <div class="legend-item"><span class="bp-swatch trap"></span>Workflow Trap</div>
+    <div class="legend-item"><span class="bp-swatch terminal"></span>__END__</div>
+  </div>
+
+  <!-- Drag & Drop Full-Screen Overlay -->
+  <div id="drop-overlay" class="drop-overlay hidden">
+    <div class="drop-card">
+      <div class="drop-title">Drop Brainiac JSON Artifact</div>
+      <div class="drop-subtitle">Supports <code>spawned_snapshot.json</code> and <code>bootstrapped_runtime.json</code></div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="toast-banner hidden"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

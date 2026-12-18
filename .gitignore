@@ -1,6 +1,32 @@
-__pycache__/
-*.py[cod]
-.pytest_cache/
+# Secrets (never commit API keys)
+.env
+**/.env
+
+# Virtual environments
 .venv/
+**/.venv/
 venv/
+
+# Python caches & build artifacts
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tool caches
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.mypy_cache/
+.ruff_cache/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+
+.env
+**/.env
 Parser/output/
