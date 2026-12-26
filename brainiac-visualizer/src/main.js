@@ -35,6 +35,8 @@ let currentNodes = null;
 let currentEdges = null;
 let latestFrameState = null;
 let selectedAgentId = null;
+let currentUnifiedIr = null;
+let currentCompilation = null;
 
 let orbitalTime = 0;
 let wallTime = 0;
@@ -47,7 +49,7 @@ function showToast(message, isError = false) {
   toastEl.classList.toggle("error", isError);
   toastEl.classList.remove("hidden");
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3400);
+  toastTimer = setTimeout(() => toastEl.classList.add("hidden"), isError ? 12000 : 3400);
 }
 
 const inspector = new InspectorDrawer(inspectorEl, {
@@ -94,8 +96,17 @@ const blueprintControls = new BlueprintControls(blueprintToolbarEl, {
 });
 
 const hud = new HudControls(hudEl, {
-  onFileSelected(file) {
-    loadFromFile(file);
+  onFilesSelected(files) {
+    loadFromFiles(files);
+  },
+  onRegenerate() {
+    regenerateCurrentCompilation();
+  },
+  onDeleteCompilation() {
+    deleteCurrentCompilation();
+  },
+  onDeleteArtifact(artifact) {
+    deleteDiscoveredArtifact(artifact);
   },
   onResetCamera() {
     if (activeView === "3d") {
@@ -236,13 +247,185 @@ function mountArtifactJson(rawJson, label = "JSON") {
   showToast(`Loaded ${graph.organizationName} (${graph.agents.length} agents) from ${label}`);
 }
 
-async function loadFromFile(file) {
+function isRuntimeArtifact(json) {
+  return Array.isArray(json?.agents)
+    || (json?.agents_by_id && typeof json.agents_by_id === "object");
+}
+
+async function postJson(url, payload) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    const detail = result.detail;
+    const summary = typeof detail === "string" ? detail : detail?.message;
+    const errors = Array.isArray(detail?.errors)
+      ? detail.errors.map((error, index) => `Attempt ${index + 1}: ${error}`).join("\n")
+      : "";
+    const message = [summary, errors].filter(Boolean).join("\n") || result.error || `HTTP ${response.status}`;
+    throw new Error(message);
+  }
+  return result;
+}
+
+function setCurrentCompilation(unifiedIr, compiled, label) {
+  const metadata = compiled.manifest?.metadata;
+  const cacheKey = metadata?.cache_key ?? metadata?.phase1_contract_hash;
+  if (!metadata?.organization_name || !cacheKey) {
+    throw new Error("AI backend response is missing compilation identity metadata.");
+  }
+
+  currentUnifiedIr = unifiedIr;
+  currentCompilation = {
+    organizationName: metadata.organization_name,
+    cacheKey,
+    label,
+  };
+  hud.setHasGeneratedCompilation(true);
+}
+
+async function compileAndMount(unifiedIr, label, noCache = false) {
+  hud.setPipelineStatus(
+    noCache ? "Regenerating topology with AI…" : "Sending parsed IR to AI backend…"
+  );
+  const endpoint = noCache ? "/api/compile?no_cache=true" : "/api/compile";
+  const compiled = await postJson(endpoint, unifiedIr);
+  if (!compiled.runtime) {
+    throw new Error("AI backend response did not contain a runtime artifact.");
+  }
+
+  hud.setPipelineStatus("Building 3D agent visualization…");
+  mountArtifactJson(compiled.runtime, label);
+  setCurrentCompilation(unifiedIr, compiled, label);
+  if (compiled.metrics?.cache_hit) {
+    showToast(`Loaded cached topology for ${compiled.runtime.organization_name}`);
+  }
+}
+
+async function loadFromFiles(fileList) {
+  const files = Array.from(fileList ?? []);
+  const jsonFiles = files.filter((file) => file.name.toLowerCase().endsWith(".json"));
+  const umlFiles = files.filter((file) => /\.(puml|uml)$/i.test(file.name));
+  const unsupportedFiles = files.filter(
+    (file) => !jsonFiles.includes(file) && !umlFiles.includes(file)
+  );
+  const label = files.map((file) => file.name).join(" + ");
+
   try {
-    const text = await file.text();
-    const json = JSON.parse(text);
-    mountArtifactJson(json, file.name);
+    if (unsupportedFiles.length > 0) {
+      throw new Error("Choose .json business data, .puml/.uml files, or one runtime JSON.");
+    }
+    if (jsonFiles.length > 1 || umlFiles.length > 1) {
+      throw new Error("Choose at most one business JSON and one UML file per import.");
+    }
+    if (files.length === 0) return;
+
+    const jsonFile = jsonFiles[0] ?? null;
+    const umlFile = umlFiles[0] ?? null;
+    let jsonData = null;
+    if (jsonFile) {
+      jsonData = JSON.parse(await jsonFile.text());
+    }
+
+    if (jsonData && isRuntimeArtifact(jsonData)) {
+      if (umlFile || files.length > 1) {
+        throw new Error("Runtime snapshot JSON files cannot be combined with UML or business JSON.");
+      }
+      mountArtifactJson(jsonData, jsonFile.name);
+      currentUnifiedIr = null;
+      currentCompilation = null;
+      hud.setHasGeneratedCompilation(false);
+      return;
+    }
+
+    hud.setPipelineStatus(
+      umlFile && jsonFile
+        ? "Parsing business JSON and UML together…"
+        : umlFile
+          ? "Parsing UML file…"
+          : "Parsing business JSON…"
+    );
+    const { unifiedIr } = await postJson("/api/parse", {
+      jsonFile: jsonFile ? { fileName: jsonFile.name, data: jsonData } : null,
+      umlFile: umlFile ? { fileName: umlFile.name, text: await umlFile.text() } : null,
+    });
+
+    await compileAndMount(unifiedIr, label);
   } catch (err) {
-    showToast(`Failed to load ${file.name}: ${err.message}`, true);
+    showToast(`Failed to load ${label || "selected files"}: ${err.message}`, true);
+  } finally {
+    hud.setPipelineStatus("");
+  }
+}
+
+async function regenerateCurrentCompilation() {
+  if (!currentUnifiedIr || !currentCompilation) return;
+  try {
+    await compileAndMount(currentUnifiedIr, currentCompilation.label, true);
+  } catch (err) {
+    showToast(`Could not regenerate topology: ${err.message}`, true);
+  } finally {
+    hud.setPipelineStatus("");
+  }
+}
+
+async function deleteCurrentCompilation() {
+  if (!currentCompilation) return;
+  const { organizationName, cacheKey } = currentCompilation;
+  const confirmed = window.confirm(
+    `Permanently delete the saved manifest, cache entry, and matching runtime for ` +
+      `${organizationName}? The current visualization will remain on screen.`
+  );
+  if (!confirmed) return;
+
+  try {
+    hud.setPipelineStatus("Deleting saved compilation…");
+    const result = await postJson("/api/delete", { organizationName, cacheKey });
+    currentUnifiedIr = null;
+    currentCompilation = null;
+    hud.setHasGeneratedCompilation(false);
+
+    if (!result.manifest_deleted) {
+      showToast("No saved manifest/cache entry was found; nothing was deleted.", true);
+    } else if (result.runtime_deleted) {
+      showToast("Deleted the saved manifest, cache entry, and runtime.");
+    } else {
+      showToast("Deleted the manifest and cache; a different or unreadable runtime was preserved.");
+    }
+  } catch (err) {
+    showToast(`Could not delete saved compilation: ${err.message}`, true);
+  } finally {
+    hud.setPipelineStatus("");
+  }
+}
+
+async function deleteDiscoveredArtifact(artifact) {
+  if (!artifact) return;
+  const confirmed = window.confirm(
+    `Permanently delete the saved file "${artifact.label}" from disk?`
+  );
+  if (!confirmed) return;
+
+  try {
+    hud.setPipelineStatus("Deleting saved file…");
+    const result = await postJson("/api/artifact/delete", {
+      label: artifact.label,
+    });
+    const artifacts = result.artifacts ?? [];
+    hud.setArtifactsList(artifacts, artifacts[0]?.id ?? "");
+    if (artifacts.length > 0) {
+      await loadDiscoveredArtifact(artifacts[0].id);
+    } else {
+      hud.updateGraph(currentGraph);
+    }
+    showToast(`Deleted saved file: ${result.label}`);
+  } catch (err) {
+    showToast(`Could not delete saved file: ${err.message}`, true);
+  } finally {
+    hud.setPipelineStatus("");
   }
 }
 
@@ -253,6 +436,9 @@ async function loadDiscoveredArtifact(artifactId) {
     const payload = await res.json();
     hud.selectedArtifactId = payload.meta.id;
     mountArtifactJson(payload.data, payload.meta.label);
+    currentUnifiedIr = null;
+    currentCompilation = null;
+    hud.setHasGeneratedCompilation(false);
   } catch (err) {
     showToast(`Could not fetch workspace artifact: ${err.message}`, true);
   }
@@ -295,8 +481,8 @@ function wireDragAndDrop() {
     e.preventDefault();
     dragDepth = 0;
     dropOverlayEl?.classList.add("hidden");
-    const file = e.dataTransfer?.files?.[0];
-    if (file) loadFromFile(file);
+    const files = e.dataTransfer?.files;
+    if (files?.length) loadFromFiles(files);
   });
 }
 

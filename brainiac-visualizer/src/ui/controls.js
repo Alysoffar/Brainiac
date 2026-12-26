@@ -64,6 +64,8 @@ export class HudControls {
     this.callbacks = callbacks;
     this.viewMode = "3d";
     this.currentGraph = null;
+    this.pipelineMessage = "";
+    this.hasGeneratedCompilation = false;
     this.state = {
       orbits: true,
       delegations: true,
@@ -92,10 +94,26 @@ export class HudControls {
     this._render();
   }
 
+  setPipelineStatus(message) {
+    this.pipelineMessage = message;
+    const statusEl = this.containerEl.querySelector("#hud-pipeline-status");
+    const messageEl = this.containerEl.querySelector("#hud-pipeline-message");
+    if (!statusEl || !messageEl) return;
+    messageEl.textContent = message;
+    statusEl.classList.toggle("hidden", !message);
+  }
+
+  setHasGeneratedCompilation(value) {
+    this.hasGeneratedCompilation = Boolean(value);
+    this._render();
+  }
+
   _render() {
     const graph = this.currentGraph;
     const orgName = graph ? graph.organizationName : "Awaiting Brainiac Artifact…";
-    const signature = graph ? `sig: ${graph.manifestSignature}` : "Drop or load JSON to begin";
+    const signature = graph
+      ? `sig: ${graph.manifestSignature}`
+      : "Import business JSON, UML, or both to begin";
     const isLive = graph?.sourceKind === "spawned_snapshot";
     const pillText = !graph
       ? "IDLE"
@@ -123,9 +141,23 @@ export class HudControls {
               .join("")}
           </select>`
         : "";
+    const selectedArtifact = this.discoveredArtifacts.find(
+      (item) => item.id === this.selectedArtifactId
+    );
+    const artifactActionsHtml = selectedArtifact
+      ? `<div class="hud-actions">
+          <button class="btn danger" id="hud-delete-artifact-btn">Delete saved file</button>
+        </div>`
+      : "";
 
     const is3d = this.viewMode === "3d";
     const resetBtnLabel = is3d ? "Reset Camera" : "Fit Blueprint";
+    const compilationActionsHtml = this.hasGeneratedCompilation
+      ? `<div class="hud-actions">
+          <button class="btn" id="hud-regenerate-btn">Regenerate</button>
+          <button class="btn danger" id="hud-delete-output-btn">Delete saved output</button>
+        </div>`
+      : "";
 
     const layersSectionHtml = is3d
       ? `
@@ -156,7 +188,7 @@ export class HudControls {
             <span>Pause Motion</span>
           </label>
         </div>
-        <div class="drop-hint">Click any planet or moon to inspect · Drag & drop any JSON file</div>
+        <div class="drop-hint">Click a planet or moon to inspect · Select one JSON + one UML together (Ctrl+click on Windows)</div>
       `
       : `
         <div class="drop-hint">Click any schematic card to inspect · Use bottom bar to export 2x PNG</div>
@@ -187,14 +219,28 @@ export class HudControls {
 
       <div class="hud-section-label">Artifact Source</div>
       ${selectorHtml}
+      ${artifactActionsHtml}
       <div class="hud-actions">
-        <button class="btn primary" id="hud-load-btn">Load JSON…</button>
+        <button class="btn primary" id="hud-load-btn">Import files…</button>
         <button class="btn" id="hud-reset-cam-btn">${resetBtnLabel}</button>
       </div>
-      <input type="file" id="hud-file-input" accept=".json,application/json" hidden />
+      ${compilationActionsHtml}
+      <input
+        type="file"
+        id="hud-file-input"
+        accept=".json,.puml,.uml,application/json,text/plain"
+        multiple
+        hidden
+      />
+      <div id="hud-pipeline-status" class="pipeline-status hidden" role="status" aria-live="polite">
+        <span class="pipeline-status-spinner" aria-hidden="true"></span>
+        <span id="hud-pipeline-message"></span>
+      </div>
 
       ${layersSectionHtml}
     `;
+
+    this.setPipelineStatus(this.pipelineMessage);
 
     const fileInput = this.containerEl.querySelector("#hud-file-input");
     this.containerEl
@@ -202,9 +248,9 @@ export class HudControls {
       ?.addEventListener("click", () => fileInput?.click());
 
     fileInput?.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (file && this.callbacks.onFileSelected) {
-        this.callbacks.onFileSelected(file);
+      const files = e.target.files;
+      if (files?.length && this.callbacks.onFilesSelected) {
+        this.callbacks.onFilesSelected(Array.from(files));
       }
       e.target.value = "";
     });
@@ -214,6 +260,20 @@ export class HudControls {
       ?.addEventListener("click", () => {
         this.callbacks.onResetCamera?.();
       });
+
+    this.containerEl
+      .querySelector("#hud-regenerate-btn")
+      ?.addEventListener("click", () => this.callbacks.onRegenerate?.());
+
+    this.containerEl
+      .querySelector("#hud-delete-output-btn")
+      ?.addEventListener("click", () => this.callbacks.onDeleteCompilation?.());
+
+    this.containerEl
+      .querySelector("#hud-delete-artifact-btn")
+      ?.addEventListener("click", () =>
+        this.callbacks.onDeleteArtifact?.(selectedArtifact)
+      );
 
     this.containerEl
       .querySelector("#hud-artifact-select")

@@ -1,0 +1,257 @@
+{
+  "company": {
+    "name": "North Ridge Cold Chain Cooperative",
+    "domain": "cold_chain_logistics"
+  },
+  "roles": [
+    {
+      "name": "Warehouse Operations Manager",
+      "description": "Oversees receiving, storage, fulfillment, staffing, and daily warehouse performance"
+    },
+    {
+      "name": "Receiving Clerk",
+      "description": "Checks inbound deliveries against purchase orders and records discrepancies"
+    },
+    {
+      "name": "Cold-Chain Quality Technician",
+      "description": "Monitors product temperatures, investigates excursions, and releases or quarantines lots"
+    },
+    {
+      "name": "Inventory Controller",
+      "description": "Maintains lot-level stock accuracy, cycle counts, and expiry rotation"
+    },
+    {
+      "name": "Order Fulfillment Associate",
+      "description": "Picks, verifies, packs, and stages customer orders for dispatch"
+    },
+    {
+      "name": "Dispatch Coordinator",
+      "description": "Plans delivery routes, assigns carriers, and manages shipment paperwork"
+    },
+    {
+      "name": "Fleet Driver",
+      "description": "Transports temperature-controlled orders and records delivery conditions"
+    },
+    {
+      "name": "Customer Service Coordinator",
+      "description": "Resolves order, delivery, shortage, and product-quality inquiries"
+    },
+    {
+      "name": "Procurement and Accounts Payable Clerk",
+      "description": "Reconciles supplier invoices with purchase orders and received quantities"
+    }
+  ],
+  "visibility_policies": [
+    {
+      "entity": "Customer",
+      "field": "delivery_address",
+      "sensitivity": "PII",
+      "allowed_roles": [
+        "Customer Service Coordinator",
+        "Dispatch Coordinator",
+        "Fleet Driver"
+      ]
+    },
+    {
+      "entity": "Customer",
+      "field": "contact_phone",
+      "sensitivity": "PII",
+      "allowed_roles": [
+        "Customer Service Coordinator",
+        "Dispatch Coordinator",
+        "Fleet Driver"
+      ]
+    },
+    {
+      "entity": "Supplier",
+      "field": "bank_account",
+      "sensitivity": "confidential",
+      "allowed_roles": [
+        "Procurement and Accounts Payable Clerk"
+      ]
+    },
+    {
+      "entity": "InventoryLot",
+      "field": "temperature_excursion_notes",
+      "sensitivity": "internal",
+      "allowed_roles": [
+        "Cold-Chain Quality Technician",
+        "Inventory Controller",
+        "Warehouse Operations Manager"
+      ]
+    },
+    {
+      "entity": "PurchaseOrder",
+      "field": "unit_cost",
+      "sensitivity": "confidential",
+      "allowed_roles": [
+        "Procurement and Accounts Payable Clerk",
+        "Warehouse Operations Manager"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "InboundReceivingAndPutaway",
+      "trigger": "A supplier truck arrives at the distribution center",
+      "allowed_roles": [
+        "Receiving Clerk",
+        "Cold-Chain Quality Technician",
+        "Inventory Controller",
+        "Warehouse Operations Manager"
+      ],
+      "steps": [
+        {
+          "action": "verify_delivery_against_purchase_order",
+          "target_entity": "PurchaseOrder",
+          "method": "verifyReceivedQuantities"
+        },
+        {
+          "action": "inspect_seal_and_record_arrival_temperature",
+          "target_entity": "InboundShipment",
+          "method": "recordArrivalInspection"
+        },
+        {
+          "action": "quarantine_lot_if_temperature_is_out_of_range",
+          "target_entity": "InventoryLot",
+          "method": "placeQualityHold"
+        },
+        {
+          "action": "assign_approved_lot_to_cold_storage_location",
+          "target_entity": "InventoryLot",
+          "method": "assignStorageLocation"
+        }
+      ]
+    },
+    {
+      "name": "TemperatureExcursionResponse",
+      "trigger": "A sensor or driver reports an out-of-range temperature",
+      "allowed_roles": [
+        "Cold-Chain Quality Technician",
+        "Inventory Controller",
+        "Dispatch Coordinator",
+        "Customer Service Coordinator",
+        "Warehouse Operations Manager"
+      ],
+      "steps": [
+        {
+          "action": "open_excursion_case_and_preserve_sensor_readings",
+          "target_entity": "TemperatureExcursion",
+          "method": "createCase"
+        },
+        {
+          "action": "identify_affected_lots_and_stop_fulfillment",
+          "target_entity": "InventoryLot",
+          "method": "placeQualityHold"
+        },
+        {
+          "action": "record_quality_disposition",
+          "target_entity": "TemperatureExcursion",
+          "method": "recordDisposition"
+        },
+        {
+          "action": "notify_customers_if_shipped_product_is_affected",
+          "target_entity": "CustomerNotification",
+          "method": "sendProductHoldNotice"
+        }
+      ]
+    },
+    {
+      "name": "WholesaleOrderToDispatch",
+      "trigger": "A validated wholesale order is released for fulfillment",
+      "allowed_roles": [
+        "Inventory Controller",
+        "Order Fulfillment Associate",
+        "Cold-Chain Quality Technician",
+        "Dispatch Coordinator",
+        "Fleet Driver"
+      ],
+      "steps": [
+        {
+          "action": "reserve_unexpired_stock_by_lot",
+          "target_entity": "InventoryLot",
+          "method": "reserveByExpiry"
+        },
+        {
+          "action": "pick_and_scan_order_lines",
+          "target_entity": "CustomerOrder",
+          "method": "confirmPickedLines"
+        },
+        {
+          "action": "verify_packout_and_required_cold_packs",
+          "target_entity": "Shipment",
+          "method": "verifyColdPackout"
+        },
+        {
+          "action": "assign_route_and_carrier",
+          "target_entity": "DeliveryRoute",
+          "method": "assignShipment"
+        },
+        {
+          "action": "record_departure_temperature_and_dispatch",
+          "target_entity": "Shipment",
+          "method": "dispatchWithTemperatureCheck"
+        }
+      ]
+    },
+    {
+      "name": "DeliveryProofAndShortageResolution",
+      "trigger": "A customer reports a short, damaged, or delayed delivery",
+      "allowed_roles": [
+        "Customer Service Coordinator",
+        "Fleet Driver",
+        "Dispatch Coordinator",
+        "Inventory Controller",
+        "Warehouse Operations Manager"
+      ],
+      "steps": [
+        {
+          "action": "retrieve_delivery_proof_and_route_events",
+          "target_entity": "Shipment",
+          "method": "getDeliveryEvidence"
+        },
+        {
+          "action": "record_customer_claim_and_affected_lots",
+          "target_entity": "DeliveryClaim",
+          "method": "openClaim"
+        },
+        {
+          "action": "reconcile_claim_with_picked_and_delivered_quantities",
+          "target_entity": "CustomerOrder",
+          "method": "reconcileDeliveredQuantities"
+        },
+        {
+          "action": "approve_replacement_or_credit",
+          "target_entity": "DeliveryClaim",
+          "method": "resolveClaim"
+        }
+      ]
+    },
+    {
+      "name": "SupplierInvoiceThreeWayMatch",
+      "trigger": "An invoice is received for a completed delivery",
+      "allowed_roles": [
+        "Procurement and Accounts Payable Clerk",
+        "Receiving Clerk",
+        "Warehouse Operations Manager"
+      ],
+      "steps": [
+        {
+          "action": "match_invoice_to_purchase_order_and_receipt",
+          "target_entity": "SupplierInvoice",
+          "method": "performThreeWayMatch"
+        },
+        {
+          "action": "route_quantity_or_price_variances_for_review",
+          "target_entity": "SupplierInvoice",
+          "method": "createVarianceReview"
+        },
+        {
+          "action": "approve_matched_invoice_for_payment",
+          "target_entity": "SupplierInvoice",
+          "method": "approveForPayment"
+        }
+      ]
+    }
+  ]
+}

@@ -27,10 +27,21 @@ def tool_id(entity_name: str, method_name: str) -> str:
     return f"{entity_name}.{method_name}"
 
 
+def _workflow_tool_ids_without_data_model(ir: UnifiedIR) -> set[str]:
+    if ir.data_model.entities:
+        return set()
+    return {
+        tool_id(step.target_entity_id.removeprefix("ent_"), step.method_name)
+        for workflow in ir.business_ops.workflows
+        for step in workflow.steps
+    }
+
+
 def extract_available_tools(ir: UnifiedIR) -> tuple[str, ...]:
     """Collect every callable entity method in the IR as a sorted, de-duplicated tool list.
 
     Private/protected methods are internal implementation details and are not exposed.
+    If no UML entities exist, workflow steps are the available operation declarations.
     """
     tools = {
         tool_id(entity.name, method.name)
@@ -38,11 +49,12 @@ def extract_available_tools(ir: UnifiedIR) -> tuple[str, ...]:
         for method in entity.methods
         if method.visibility.lower() not in _NON_TOOL_VISIBILITIES
     }
+    tools.update(_workflow_tool_ids_without_data_model(ir))
     return tuple(sorted(tools))
 
 
 def extract_concrete_tools(ir: UnifiedIR) -> tuple[str, ...]:
-    """Collect callable methods defined on concrete `kind == 'class'` entities."""
+    """Collect concrete entity methods or explicitly declared workflow operations."""
     tools = {
         tool_id(entity.name, method.name)
         for entity in ir.data_model.entities
@@ -50,6 +62,7 @@ def extract_concrete_tools(ir: UnifiedIR) -> tuple[str, ...]:
         for method in entity.methods
         if method.visibility.lower() not in _NON_TOOL_VISIBILITIES
     }
+    tools.update(_workflow_tool_ids_without_data_model(ir))
     return tuple(sorted(tools))
 
 

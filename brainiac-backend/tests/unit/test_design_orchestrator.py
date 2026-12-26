@@ -157,10 +157,12 @@ class _FakeCompletionsEndpoint:
         self._responses = scripted_by_call
         self.models_called: list[str] = []
         self.prompts_called: list[str] = []
+        self.requests: list[dict[str, Any]] = []
 
     def create(self, **kwargs: Any) -> _FakeCompletion:
         idx = min(len(self.models_called), len(self._responses) - 1)
         self.models_called.append(str(kwargs["model"]))
+        self.requests.append(kwargs)
         messages = kwargs["messages"]
         self.prompts_called.append(str(messages[-1]["content"]))
         return _FakeCompletion(choices=[_FakeChoice(message=_FakeMessage(self._responses[idx]))])
@@ -212,6 +214,40 @@ def test_prompt_lists_available_tools_and_omits_non_method_enums() -> None:
 
     assert '"available_tools":["Doctor.diagnose"]' in llm.prompts[0]
     assert "AppointmentStatus" not in llm.prompts[0]
+
+
+def test_prompt_uses_canonical_tool_names_for_workflows_without_uml() -> None:
+    workflow_ir = UnifiedIR(
+        data_model=IRDataModel(),
+        business_ops=IRBusinessOps(
+            company=IRCompany(name="Org", domain="logistics"),
+            workflows=(
+                IRWorkflow(
+                    id="wf_receiving",
+                    name="Receiving",
+                    trigger="Delivery arrives",
+                    steps=(
+                        IRWorkflowStep(
+                            action="inspect",
+                            target_entity_id="ent_InboundShipment",
+                            method_name="recordArrivalInspection",
+                        ),
+                    ),
+                ),
+            ),
+        ),
+        audit=IRAudit(uml_source="", json_source="operations.json"),
+    )
+
+    prompt = DesignOrchestrator._build_user_prompt(
+        ir=workflow_ir,
+        blueprint=None,
+        diff=None,
+        available_tools=("InboundShipment.recordArrivalInspection",),
+    )
+
+    assert '"tools":["InboundShipment.recordArrivalInspection"]' in prompt
+    assert "ent_InboundShipment" not in prompt
 
 
 def test_rule_violation_triggers_retry_with_feedback() -> None:
@@ -331,6 +367,9 @@ def test_greenfield_domain_escalates_directly_to_fallback_model() -> None:
     assert timing.model_used == "openai/gpt-oss-120b"
     assert timing.retry_count == 0
     assert signed.manifest.metadata.base_blueprint_id == "greenfield"
+    request = fake_client.endpoint.requests[0]
+    assert request["max_completion_tokens"] == 32_768
+    assert "Always include `entry_holon_id`" in request["messages"][0]["content"]
 
 
 def test_delta_only_compilation_merges_blueprint_defaults_with_custom_delta() -> None:

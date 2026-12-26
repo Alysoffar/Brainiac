@@ -1,0 +1,160 @@
+@startuml
+' Enterprise Hospital Management & Clinical Operations
+
+enum AppointmentStatus {
+  SCHEDULED
+  CHECKED_IN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ClaimStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum StaffRole {
+  DOCTOR
+  NURSE
+  PHARMACIST
+  ADMIN
+}
+
+interface Notifiable {
+  + sendNotification(message: String, channel: String): Boolean
+}
+
+interface Billable {
+  + calculateCharge(): Decimal
+  + generateLineItem(): String
+}
+
+abstract class Person {
+  # personId: UUID
+  # fullName: String
+  # email: String
+  # phone: String
+  + getContactInfo(): String
+}
+
+abstract class MedicalStaff {
+  # employeeId: String
+  # role: StaffRole
+  # licenseNumber: String
+  ~ departmentCode: String
+  + isOnDuty(): Boolean
+}
+
+class Doctor {
+  - specialization: String
+  - consultationFee: Decimal
+  + diagnose(patient: Patient, notes: String): MedicalRecord
+  + prescribe(patient: Patient, med: Medication, dosage: String): Prescription
+}
+
+class Nurse {
+  - shiftType: String
+  - assignedWard: String
+  + recordVitals(patient: Patient, temp: Float, bp: String): void
+}
+
+class Patient {
+  - patientId: UUID
+  - dateOfBirth: Date
+  - bloodType: String
+  - allergies: List<String>
+  + bookAppointment(doc: Doctor, slot: DateTime): Appointment
+  + getHistory(): List<MedicalRecord>
+}
+
+class Department {
+  - deptId: UUID
+  + name: String
+  - floorNumber: Int
+  + assignStaff(staff: MedicalStaff): void
+}
+
+class Ward {
+  - wardId: String
+  + capacity: Int
+  - occupiedBeds: Int
+  + hasAvailableBed(): Boolean
+}
+
+class Appointment {
+  - appointmentId: UUID
+  - scheduledAt: DateTime
+  + status: AppointmentStatus
+  + reschedule(newTime: DateTime): Boolean
+  + cancel(reason: String): void
+}
+
+class MedicalRecord {
+  - recordId: UUID
+  - createdAt: DateTime
+  - diagnosisSummary: String
+  - attachments: List<String>
+  + appendNote(note: String): void
+}
+
+class Prescription {
+  - prescriptionId: UUID
+  - issuedDate: Date
+  - dosageInstructions: String
+  + isExpired(): Boolean
+}
+
+class Medication {
+  - ndcCode: String
+  + name: String
+  - unitPrice: Decimal
+  - stockQty: Int
+  + deductStock(qty: Int): Boolean
+}
+
+class Invoice {
+  - invoiceId: UUID
+  - totalAmount: Decimal
+  - issuedAt: DateTime
+  + addItem(item: Billable): void
+  + markPaid(): void
+}
+
+class InsuranceClaim {
+  - claimId: UUID
+  - providerName: String
+  + status: ClaimStatus
+  - coveredAmount: Decimal
+  + submit(): Boolean
+}
+
+class AuditLog
+
+' Inheritance & Realization
+Person <|-- MedicalStaff
+Person <|-- Patient
+MedicalStaff <|-- Doctor
+MedicalStaff <|-- Nurse
+Notifiable <|.. Patient
+Notifiable <|.. MedicalStaff
+Billable <|.. Appointment
+Billable <|.. Prescription
+
+' Structural & Operational Relationships
+Department "1" *-- "1..*" Ward : contains
+Department "1" o-- "1..*" MedicalStaff : employs
+Patient "1" --> "0..*" Appointment : books
+Doctor "1" --> "0..*" Appointment : conducts
+Patient "1" *-- "0..*" MedicalRecord : owns
+Doctor "1" --> "0..*" MedicalRecord : authors
+Doctor "1" --> "0..*" Prescription : writes
+Prescription "1" --> "1..*" Medication : references
+Patient "1" --> "0..*" Invoice : billed to
+Invoice "1" o-- "1..*" Billable : itemizes
+Invoice "1" --> "0..1" InsuranceClaim : settled by
+MedicalRecord ..> AuditLog : logged in
+@enduml

@@ -4,7 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..application.bootstrapper import BootstrappedRuntime
 from ..application.design_orchestrator import TopologyCompilationError
@@ -33,6 +33,16 @@ class CompileResponse(BaseModel):
     manifest: AgentTopologyManifest
     runtime: BootstrappedRuntime
     metrics: PipelineMetrics
+
+
+class DeleteCompilationRequest(BaseModel):
+    organization_name: str = Field(min_length=1)
+    cache_key: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+class DeleteCompilationResponse(BaseModel):
+    manifest_deleted: bool
+    runtime_deleted: bool
 
 
 @app.get("/health")
@@ -64,4 +74,23 @@ def compile_organization(ir: UnifiedIR, no_cache: bool = False) -> CompileRespon
         manifest=result.signed_manifest.manifest,
         runtime=result.runtime,
         metrics=result.metrics,
+    )
+
+
+@app.delete("/v1/compilation", response_model=DeleteCompilationResponse)
+def delete_compilation(request: DeleteCompilationRequest) -> DeleteCompilationResponse:
+    if _container is None:
+        raise HTTPException(status_code=503, detail="Container not initialized.")
+
+    try:
+        manifest_deleted, runtime_deleted = _container.store.delete_compilation(
+            request.organization_name,
+            request.cache_key,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return DeleteCompilationResponse(
+        manifest_deleted=manifest_deleted,
+        runtime_deleted=runtime_deleted,
     )

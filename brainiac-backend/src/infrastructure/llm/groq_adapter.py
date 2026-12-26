@@ -11,6 +11,7 @@ from pydantic import BaseModel, ValidationError
 from ...ports.llm import GenerationResult
 
 T = TypeVar("T", bound=BaseModel)
+MAX_COMPLETION_TOKENS = 32_768
 
 
 class _MessageLike(Protocol):
@@ -112,6 +113,7 @@ class GroqStructuredLLMAdapter:
                             {"role": "system", "content": system_prompt},
                             {"role": "user", "content": active_user_prompt},
                         ],
+                        max_completion_tokens=MAX_COMPLETION_TOKENS,
                         response_format={
                             "type": "json_schema",
                             "json_schema": {

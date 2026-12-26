@@ -199,6 +199,17 @@ body {
   border-color: rgba(125, 211, 252, 0.45);
 }
 
+.btn.danger {
+  border-color: rgba(244, 63, 94, 0.5);
+  background: rgba(127, 29, 29, 0.3);
+  color: #fecdd3;
+}
+
+.btn.danger:hover {
+  border-color: rgba(251, 113, 133, 0.8);
+  background: rgba(190, 24, 93, 0.35);
+}
+
 .toggle-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -235,6 +246,33 @@ body {
   font-size: 10.5px;
   color: var(--text-muted);
   text-align: center;
+}
+
+.pipeline-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 8px 0 2px;
+  padding: 8px 10px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.08);
+  color: #bae6fd;
+  font-size: 11px;
+}
+
+.pipeline-status-spinner {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  border: 2px solid rgba(125, 211, 252, 0.28);
+  border-top-color: var(--accent-tier2);
+  border-radius: 50%;
+  animation: pipeline-spin 0.8s linear infinite;
+}
+
+@keyframes pipeline-spin {
+  to { transform: rotate(360deg); }
 }
 
 /* Right Inspector Drawer */
@@ -569,14 +607,19 @@ body {
   left: 50%;
   transform: translateX(-50%);
   z-index: 50;
+  max-width: min(760px, calc(100vw - 32px));
+  max-height: 32vh;
+  overflow: auto;
   padding: 8px 16px;
-  border-radius: 999px;
+  border-radius: 12px;
   background: rgba(12, 22, 46, 0.92);
   border: 1px solid rgba(56, 189, 248, 0.45);
   font-size: 12px;
   color: #e0f2fe;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
   transition: opacity 0.2s ease;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .toast-banner.error {

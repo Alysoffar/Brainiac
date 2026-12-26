@@ -63,6 +63,7 @@ Strict Architectural Rules:
    - Route to `target_holon_id: "__END__"` ONLY from genuinely terminal workflow exit signals, and ensure at least one `TrapRule` terminates at `"__END__"`.
 8. All `agent_id` and `holon_id` values must be lowercase snake_case (`"__END__"` is only valid as `TrapRule.target_holon_id`).
 9. Keep every `description` field concise (strictly under 10 words).
+10. Always include `entry_holon_id`, set to the primary starting holon in `holon_registry`.
 """
 
 DELTA_DESIGN_SYSTEM_PROMPT = """You are the AI Design Agent for Trusted Brainiac operating in DELTA mode.
@@ -541,7 +542,10 @@ class DesignOrchestrator:
                 "roles": [role_names.get(rid, rid) for rid in wf.allowed_role_ids],
                 "tools": [
                     tool_id(
-                        entity_names.get(step.target_entity_id, step.target_entity_id),
+                        entity_names.get(
+                            step.target_entity_id,
+                            step.target_entity_id.removeprefix("ent_"),
+                        ),
                         step.method_name,
                     )
                     for step in wf.steps

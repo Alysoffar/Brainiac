@@ -12,10 +12,13 @@ from src.domain.models.unified_ir import (
     IRDataModel,
     IREntity,
     IRMethod,
+    IRWorkflow,
+    IRWorkflowStep,
     UnifiedIR,
 )
 from src.domain.services.topology_rules import (
     extract_available_tools,
+    extract_concrete_tools,
     find_topology_violations,
 )
 
@@ -74,6 +77,42 @@ def test_extract_available_tools_qualifies_and_skips_private_methods() -> None:
     )
 
     assert extract_available_tools(ir) == ("Doctor.diagnose", "Doctor.prescribe")
+
+
+def test_extract_tools_from_workflows_when_no_uml_data_model_exists() -> None:
+    ir = UnifiedIR(
+        data_model=IRDataModel(),
+        business_ops=IRBusinessOps(
+            company=IRCompany(name="Org", domain="logistics"),
+            workflows=(
+                IRWorkflow(
+                    id="wf_receiving",
+                    name="Receiving",
+                    trigger="Delivery arrives",
+                    steps=(
+                        IRWorkflowStep(
+                            action="inspect",
+                            target_entity_id="ent_InboundShipment",
+                            method_name="recordArrivalInspection",
+                        ),
+                        IRWorkflowStep(
+                            action="store",
+                            target_entity_id="ent_InventoryLot",
+                            method_name="assignStorageLocation",
+                        ),
+                    ),
+                ),
+            ),
+        ),
+        audit=IRAudit(uml_source="", json_source="operations.json"),
+    )
+
+    expected = (
+        "InboundShipment.recordArrivalInspection",
+        "InventoryLot.assignStorageLocation",
+    )
+    assert extract_available_tools(ir) == expected
+    assert extract_concrete_tools(ir) == expected
 
 
 def test_valid_topology_has_no_violations() -> None:

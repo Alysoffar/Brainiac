@@ -1,0 +1,88 @@
+@startuml
+' Cold-chain distribution center domain model
+
+class Customer {
+  + delivery_address: String
+  + contact_phone: String
+}
+
+class Supplier {
+  + supplier_name: String
+  + bank_account: String
+}
+
+class PurchaseOrder {
+  + order_number: String
+  + unit_cost: Decimal
+  + verifyReceivedQuantities(): Boolean
+}
+
+class InboundShipment {
+  + arrival_time: DateTime
+  + recordArrivalInspection(): Boolean
+}
+
+class InventoryLot {
+  + lot_number: String
+  + expiry_date: Date
+  + temperature_excursion_notes: String
+  + placeQualityHold(): Boolean
+  + assignStorageLocation(): Boolean
+  + reserveByExpiry(): Boolean
+}
+
+class TemperatureExcursion {
+  + excursion_id: String
+  + createCase(): Boolean
+  + recordDisposition(): Boolean
+}
+
+class CustomerNotification {
+  + notification_id: String
+  + sendProductHoldNotice(): Boolean
+}
+
+class CustomerOrder {
+  + order_number: String
+  + confirmPickedLines(): Boolean
+  + reconcileDeliveredQuantities(): Boolean
+}
+
+class Shipment {
+  + shipment_id: String
+  + verifyColdPackout(): Boolean
+  + dispatchWithTemperatureCheck(): Boolean
+  + getDeliveryEvidence(): String
+}
+
+class DeliveryRoute {
+  + route_id: String
+  + assignShipment(): Boolean
+}
+
+class DeliveryClaim {
+  + claim_id: String
+  + openClaim(): Boolean
+  + resolveClaim(): Boolean
+}
+
+class SupplierInvoice {
+  + invoice_number: String
+  + performThreeWayMatch(): Boolean
+  + createVarianceReview(): Boolean
+  + approveForPayment(): Boolean
+}
+
+Supplier "1" --> "0..*" PurchaseOrder : provides
+PurchaseOrder "1" --> "0..*" InboundShipment : expected delivery
+InboundShipment "1" --> "1..*" InventoryLot : receives
+Customer "1" --> "0..*" CustomerOrder : places
+CustomerOrder "1" --> "1..*" InventoryLot : allocates
+CustomerOrder "1" --> "0..*" Shipment : fulfilled by
+Shipment "1" --> "1" DeliveryRoute : assigned to
+Shipment "1" --> "0..*" TemperatureExcursion : monitored for
+InventoryLot "1" --> "0..*" TemperatureExcursion : may trigger
+CustomerOrder "1" --> "0..*" CustomerNotification : informs
+Shipment "1" --> "0..*" DeliveryClaim : may result in
+PurchaseOrder "1" --> "0..*" SupplierInvoice : invoiced by
+@enduml

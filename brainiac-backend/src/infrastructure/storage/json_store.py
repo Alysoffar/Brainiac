@@ -67,6 +67,41 @@ class JsonFileArtifactStore:
         out_path.write_text(runtime.model_dump_json(indent=2), encoding="utf-8")
         return out_path
 
+    def delete_compilation(self, organization_name: str, cache_key: str) -> tuple[bool, bool]:
+        if not re.fullmatch(r"[a-f0-9]{64}", cache_key):
+            raise ValueError("cache_key must be a 64-character lowercase SHA-256 hash.")
+
+        slug = self._slugify(organization_name)
+        if not slug:
+            raise ValueError("organization_name must contain letters or numbers.")
+
+        org_dir = self._base_dir / slug
+        manifest_path = org_dir / f"manifest_{cache_key[:12]}.json"
+        if not manifest_path.is_file():
+            return False, False
+
+        signed = self.load_manifest(organization_name, cache_key)
+        if signed is None:
+            return False, False
+
+        runtime_path = org_dir / "bootstrapped_runtime.json"
+        delete_runtime = False
+        if runtime_path.is_file():
+            try:
+                runtime_data = json.loads(runtime_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                runtime_data = None
+            delete_runtime = bool(
+                isinstance(runtime_data, dict)
+                and runtime_data.get("organization_name") == organization_name
+                and runtime_data.get("manifest_signature") == signed.signature
+            )
+
+        manifest_path.unlink()
+        if delete_runtime:
+            runtime_path.unlink()
+        return True, delete_runtime
+
     def _org_dir(self, organization_name: str) -> Path:
         target = self._base_dir / self._slugify(organization_name)
         target.mkdir(parents=True, exist_ok=True)
