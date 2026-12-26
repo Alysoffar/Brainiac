@@ -1,9 +1,9 @@
-from brainiac_backend.domain.models.domain_blueprint import (
+from src.domain.models.domain_blueprint import (
     DomainBlueprint,
     StandardRole,
     StandardWorkflow,
 )
-from brainiac_backend.domain.models.unified_ir import (
+from src.domain.models.unified_ir import (
     IRAudit,
     IRBusinessOps,
     IRCompany,
@@ -13,7 +13,7 @@ from brainiac_backend.domain.models.unified_ir import (
     IRWorkflow,
     UnifiedIR,
 )
-from brainiac_backend.domain.services.comparator import BlueprintComparator
+from src.domain.services.comparator import BlueprintComparator
 
 
 def _role(role_id: str, *, name: str | None = None) -> StandardRole:

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from brainiac_backend.domain.models.domain_blueprint import DomainBlueprint
+from ...domain.models.domain_blueprint import DomainBlueprint
 
 # <repo>/src/infrastructure/blueprints/json_registry.py -> <repo>/blueprints
 DEFAULT_BLUEPRINTS_DIR = Path(__file__).resolve().parents[3] / "blueprints"

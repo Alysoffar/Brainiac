@@ -6,9 +6,9 @@ from collections.abc import Mapping, Sequence
 from types import MappingProxyType
 from typing import Any, NoReturn
 
-from brainiac_agents.domain.contract import AgentSpecContract, AgentTier
-from brainiac_agents.domain.exceptions import CapabilityViolationError
-from brainiac_agents.domain.models import AgentStatus, ToolDefinition
+from ..domain.contract import AgentSpecContract, AgentTier
+from ..domain.exceptions import CapabilityViolationError
+from ..domain.models import AgentStatus, ToolDefinition
 
 
 class CoordinatorAgent:

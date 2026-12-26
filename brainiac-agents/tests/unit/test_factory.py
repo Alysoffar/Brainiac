@@ -7,25 +7,25 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from brainiac_agents.application.agents import CoordinatorAgent, WorkerAgent
-from brainiac_agents.application.factory import AgentFactory
-from brainiac_agents.cli.main import app
-from brainiac_agents.domain.contract import (
+from src.application.agents import CoordinatorAgent, WorkerAgent
+from src.application.factory import AgentFactory
+from src.cli.main import app
+from src.domain.contract import (
     AgentSpecContract,
     AgentTier,
     RuntimeContract,
     WorkerSpecialty,
 )
-from brainiac_agents.domain.exceptions import (
+from src.domain.exceptions import (
     AgentNotFoundError,
     CapabilityViolationError,
     ContractLoadError,
     ToolNotFoundError,
 )
-from brainiac_agents.domain.models import AgentStatus, ToolDefinition, ToolParameter
-from brainiac_agents.infrastructure.ir_tool_registry import IRToolRegistry
-from brainiac_agents.infrastructure.json_contract_loader import JsonContractLoader
-from brainiac_agents.ports.agent import SpawnedAgentPort
+from src.domain.models import AgentStatus, ToolDefinition, ToolParameter
+from src.infrastructure.ir_tool_registry import IRToolRegistry
+from src.infrastructure.json_contract_loader import JsonContractLoader
+from src.ports.agent import SpawnedAgentPort
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 MERIDIAN_RUNTIME_PATH = (

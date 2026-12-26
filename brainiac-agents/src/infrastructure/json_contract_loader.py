@@ -5,8 +5,8 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from brainiac_agents.domain.contract import RuntimeContract
-from brainiac_agents.domain.exceptions import ContractLoadError
+from ..domain.contract import RuntimeContract
+from ..domain.exceptions import ContractLoadError
 
 
 class JsonContractLoader:

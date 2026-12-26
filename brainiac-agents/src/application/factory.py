@@ -4,11 +4,11 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
-from brainiac_agents.application.agents import CoordinatorAgent, WorkerAgent
-from brainiac_agents.domain.contract import RuntimeContract
-from brainiac_agents.domain.exceptions import AgentNotFoundError
-from brainiac_agents.domain.models import SpawnMetrics
-from brainiac_agents.ports.tools import ToolRegistryPort
+from .agents import CoordinatorAgent, WorkerAgent
+from ..domain.contract import RuntimeContract
+from ..domain.exceptions import AgentNotFoundError
+from ..domain.models import SpawnMetrics
+from ..ports.tools import ToolRegistryPort
 
 
 @dataclass(frozen=True)

@@ -5,12 +5,12 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from brainiac_backend.application.bootstrapper import BootstrappedRuntime, ColdStartBootstrapper
-from brainiac_backend.application.design_orchestrator import DesignOrchestrator
-from brainiac_backend.domain.models.telemetry import PipelineMetrics
-from brainiac_backend.domain.models.unified_ir import UnifiedIR
-from brainiac_backend.ports.security import SignedManifest
-from brainiac_backend.ports.storage import ArtifactStorePort
+from .bootstrapper import BootstrappedRuntime, ColdStartBootstrapper
+from .design_orchestrator import DesignOrchestrator
+from ..domain.models.telemetry import PipelineMetrics
+from ..domain.models.unified_ir import UnifiedIR
+from ..ports.security import SignedManifest
+from ..ports.storage import ArtifactStorePort
 
 
 @dataclass(frozen=True)

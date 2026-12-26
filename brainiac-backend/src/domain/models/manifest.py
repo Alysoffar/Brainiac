@@ -7,7 +7,7 @@ from typing import Annotated
 
 from pydantic import Field, model_validator
 
-from brainiac_backend.domain.models.base import ImmutableModel
+from .base import ImmutableModel
 
 
 class AgentTier(StrEnum):

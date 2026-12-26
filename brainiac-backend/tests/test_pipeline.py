@@ -6,9 +6,9 @@ from typing import TypeVar
 import pytest
 from pydantic import BaseModel
 
-from brainiac_backend.application.bootstrapper import ColdStartBootstrapper
-from brainiac_backend.application.design_orchestrator import DesignOrchestrator, TopologyDraft
-from brainiac_backend.domain.models.manifest import (
+from src.application.bootstrapper import ColdStartBootstrapper
+from src.application.design_orchestrator import DesignOrchestrator, TopologyDraft
+from src.domain.models.manifest import (
     AgentSpec,
     AgentTier,
     HolonSpec,
@@ -16,10 +16,10 @@ from brainiac_backend.domain.models.manifest import (
     TrapRule,
     WorkerSpecialty,
 )
-from brainiac_backend.domain.models.unified_ir import UnifiedIR
-from brainiac_backend.domain.services.comparator import BlueprintComparator
-from brainiac_backend.infrastructure.blueprints.json_registry import JsonFileBlueprintRegistry
-from brainiac_backend.infrastructure.seams.passthrough import (
+from src.domain.models.unified_ir import UnifiedIR
+from src.domain.services.comparator import BlueprintComparator
+from src.infrastructure.blueprints.json_registry import JsonFileBlueprintRegistry
+from src.infrastructure.seams.passthrough import (
     PassThroughSigner,
     PassThroughValidator,
 )

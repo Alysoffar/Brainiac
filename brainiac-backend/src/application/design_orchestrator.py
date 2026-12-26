@@ -11,9 +11,9 @@ from typing import Any
 
 from pydantic import Field, ValidationError
 
-from brainiac_backend.domain.models.base import ImmutableModel
-from brainiac_backend.domain.models.domain_blueprint import DomainBlueprint
-from brainiac_backend.domain.models.manifest import (
+from ..domain.models.base import ImmutableModel
+from ..domain.models.domain_blueprint import DomainBlueprint
+from ..domain.models.manifest import (
     AgentSpec,
     AgentTier,
     AgentTopologyManifest,
@@ -22,23 +22,23 @@ from brainiac_backend.domain.models.manifest import (
     ManifestMetadata,
     TrapRule,
 )
-from brainiac_backend.domain.models.unified_ir import UnifiedIR
-from brainiac_backend.domain.services.comparator import BlueprintComparator, BlueprintDiff
-from brainiac_backend.domain.services.topology_rules import (
+from ..domain.models.unified_ir import UnifiedIR
+from ..domain.services.comparator import BlueprintComparator, BlueprintDiff
+from ..domain.services.topology_rules import (
     TopologyRuleViolation,
     enforce_topology_rules,
     extract_available_tools,
     extract_concrete_tools,
     tool_id,
 )
-from brainiac_backend.ports.blueprint_registry import BlueprintRegistryPort
-from brainiac_backend.ports.llm import CascadingLLMPort, StructuredLLMPort
-from brainiac_backend.ports.security import (
+from ..ports.blueprint_registry import BlueprintRegistryPort
+from ..ports.llm import CascadingLLMPort, StructuredLLMPort
+from ..ports.security import (
     ManifestSignerPort,
     ManifestValidatorPort,
     SignedManifest,
 )
-from brainiac_backend.ports.storage import ArtifactStorePort
+from ..ports.storage import ArtifactStorePort
 
 DESIGN_SYSTEM_PROMPT = """You are the AI Design Agent for Trusted Brainiac, a governance-first multi-agent platform.
 Compile the organization into a valid multi-agent topology.

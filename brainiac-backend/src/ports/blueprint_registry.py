@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from brainiac_backend.domain.models.domain_blueprint import DomainBlueprint
+from ..domain.models.domain_blueprint import DomainBlueprint
 
 
 class BlueprintRegistryPort(Protocol):

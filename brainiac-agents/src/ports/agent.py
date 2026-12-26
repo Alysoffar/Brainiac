@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
-from brainiac_agents.domain.contract import AgentSpecContract
-from brainiac_agents.domain.models import AgentStatus
+from ..domain.contract import AgentSpecContract
+from ..domain.models import AgentStatus
 
 
 @runtime_checkable

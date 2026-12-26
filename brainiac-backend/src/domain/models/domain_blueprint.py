@@ -5,8 +5,8 @@ from typing import Annotated
 
 from pydantic import Field, model_validator
 
-from brainiac_backend.domain.models.base import ImmutableModel
-from brainiac_backend.domain.models.manifest import AgentSpec, HolonSpec
+from .base import ImmutableModel
+from .manifest import AgentSpec, HolonSpec
 
 
 class StandardRole(ImmutableModel):

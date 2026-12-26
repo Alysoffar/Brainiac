@@ -6,9 +6,9 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from brainiac_backend.application.bootstrapper import BootstrappedRuntime
-from brainiac_backend.domain.models.manifest import AgentTopologyManifest
-from brainiac_backend.ports.security import SignedManifest
+from ...application.bootstrapper import BootstrappedRuntime
+from ...domain.models.manifest import AgentTopologyManifest
+from ...ports.security import SignedManifest
 
 
 class JsonFileArtifactStore:

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from brainiac_agents.domain.models import ToolDefinition
+from ..domain.models import ToolDefinition
 
 
 class ToolRegistryPort(Protocol):

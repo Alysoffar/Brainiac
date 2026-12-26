@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol
 
-from brainiac_backend.domain.models.manifest import AgentTopologyManifest
+from ..domain.models.manifest import AgentTopologyManifest
 
 
 @dataclass(frozen=True)

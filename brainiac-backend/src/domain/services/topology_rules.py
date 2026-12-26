@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 
-from brainiac_backend.domain.models.manifest import AgentSpec, AgentTier, HolonSpec
-from brainiac_backend.domain.models.unified_ir import UnifiedIR
+from ..models.manifest import AgentSpec, AgentTier, HolonSpec
+from ..models.unified_ir import UnifiedIR
 
 _COORDINATOR_TIERS = (AgentTier.TIER_1_COORDINATOR, AgentTier.TIER_2_COORDINATOR)
 _NON_TOOL_VISIBILITIES = frozenset({"private", "protected"})

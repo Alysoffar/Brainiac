@@ -6,8 +6,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from brainiac_agents.domain.exceptions import ContractLoadError, ToolNotFoundError
-from brainiac_agents.domain.models import ToolDefinition, ToolParameter
+from ..domain.exceptions import ContractLoadError, ToolNotFoundError
+from ..domain.models import ToolDefinition, ToolParameter
 
 
 class IRToolRegistry:

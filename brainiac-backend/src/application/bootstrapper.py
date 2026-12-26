@@ -1,13 +1,13 @@
 """Cold-start bootstrapper."""
 from __future__ import annotations
 
-from brainiac_backend.domain.models.base import ImmutableModel
-from brainiac_backend.domain.models.manifest import (
+from ..domain.models.base import ImmutableModel
+from ..domain.models.manifest import (
     AgentSpec,
     AgentTier,
     HolonSpec,
 )
-from brainiac_backend.ports.security import SignedManifest
+from ..ports.security import SignedManifest
 
 
 class CompiledAgent(ImmutableModel):

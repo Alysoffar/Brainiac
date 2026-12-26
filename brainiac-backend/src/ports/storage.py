@@ -3,8 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Protocol
 
-from brainiac_backend.application.bootstrapper import BootstrappedRuntime
-from brainiac_backend.ports.security import SignedManifest
+from ..application.bootstrapper import BootstrappedRuntime
+from .security import SignedManifest
 
 
 class ArtifactStorePort(Protocol):

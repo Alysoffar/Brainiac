@@ -5,9 +5,9 @@ from typing import Annotated
 
 import typer
 
-from brainiac_backend.container import build_container
-from brainiac_backend.domain.models.telemetry import PipelineMetrics
-from brainiac_backend.domain.models.unified_ir import UnifiedIR
+from ..container import build_container
+from ..domain.models.telemetry import PipelineMetrics
+from ..domain.models.unified_ir import UnifiedIR
 
 app = typer.Typer(help="Trusted Brainiac Zone 4 CLI", no_args_is_help=True)
 

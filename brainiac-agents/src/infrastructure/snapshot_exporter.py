@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-from brainiac_agents.application.agents import CoordinatorAgent, WorkerAgent
-from brainiac_agents.application.factory import SpawnedAgentPool
-from brainiac_agents.domain.exceptions import ContractLoadError
+from ..application.agents import CoordinatorAgent, WorkerAgent
+from ..application.factory import SpawnedAgentPool
+from ..domain.exceptions import ContractLoadError
 
 
 class JsonSnapshotExporter:

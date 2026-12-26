@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Protocol
 
-from brainiac_agents.domain.contract import RuntimeContract
+from ..domain.contract import RuntimeContract
 
 
 class ContractLoaderPort(Protocol):

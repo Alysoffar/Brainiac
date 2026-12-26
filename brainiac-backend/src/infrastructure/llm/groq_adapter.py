@@ -8,7 +8,7 @@ from typing import Any, Protocol, TypeVar
 from groq import BadRequestError, Groq
 from pydantic import BaseModel, ValidationError
 
-from brainiac_backend.ports.llm import GenerationResult
+from ...ports.llm import GenerationResult
 
 T = TypeVar("T", bound=BaseModel)
 

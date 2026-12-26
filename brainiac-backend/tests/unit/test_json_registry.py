@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from brainiac_backend.infrastructure.blueprints.json_registry import JsonBlueprintRegistry
+from src.infrastructure.blueprints.json_registry import JsonBlueprintRegistry
 
 
 def test_default_registry_loads_and_validates_predefined_blueprints() -> None:

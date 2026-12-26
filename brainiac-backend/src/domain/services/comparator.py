@@ -1,9 +1,9 @@
 """Deterministic comparison of parsed organization structure and a domain blueprint."""
 from __future__ import annotations
 
-from brainiac_backend.domain.models.base import ImmutableModel
-from brainiac_backend.domain.models.domain_blueprint import DomainBlueprint
-from brainiac_backend.domain.models.unified_ir import UnifiedIR
+from ..models.base import ImmutableModel
+from ..models.domain_blueprint import DomainBlueprint
+from ..models.unified_ir import UnifiedIR
 
 
 class BlueprintDiff(ImmutableModel):

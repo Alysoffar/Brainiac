@@ -2,18 +2,18 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from brainiac_backend.application.bootstrapper import ColdStartBootstrapper
-from brainiac_backend.application.design_orchestrator import DesignOrchestrator
-from brainiac_backend.application.pipeline import CompilationPipeline
-from brainiac_backend.config import BackendSettings
-from brainiac_backend.domain.services.comparator import BlueprintComparator
-from brainiac_backend.infrastructure.blueprints.json_registry import JsonFileBlueprintRegistry
-from brainiac_backend.infrastructure.llm.groq_adapter import GroqStructuredLLMAdapter
-from brainiac_backend.infrastructure.seams.passthrough import (
+from .application.bootstrapper import ColdStartBootstrapper
+from .application.design_orchestrator import DesignOrchestrator
+from .application.pipeline import CompilationPipeline
+from .config import BackendSettings
+from .domain.services.comparator import BlueprintComparator
+from .infrastructure.blueprints.json_registry import JsonFileBlueprintRegistry
+from .infrastructure.llm.groq_adapter import GroqStructuredLLMAdapter
+from .infrastructure.seams.passthrough import (
     PassThroughSigner,
     PassThroughValidator,
 )
-from brainiac_backend.infrastructure.storage.json_store import JsonFileArtifactStore
+from .infrastructure.storage.json_store import JsonFileArtifactStore
 
 
 @dataclass(frozen=True)

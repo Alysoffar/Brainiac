@@ -7,15 +7,15 @@ from typing import Any, TypeVar
 import pytest
 from pydantic import BaseModel
 
-from brainiac_backend.application.bootstrapper import ColdStartBootstrapper
-from brainiac_backend.application.design_orchestrator import (
+from src.application.bootstrapper import ColdStartBootstrapper
+from src.application.design_orchestrator import (
     DesignOrchestrator,
     TopologyCompilationError,
     TopologyDeltaDraft,
     TopologyDraft,
 )
-from brainiac_backend.application.pipeline import CompilationPipeline
-from brainiac_backend.domain.models.manifest import (
+from src.application.pipeline import CompilationPipeline
+from src.domain.models.manifest import (
     AgentSpec,
     AgentTier,
     HolonSpec,
@@ -23,7 +23,7 @@ from brainiac_backend.domain.models.manifest import (
     TrapRule,
     WorkerSpecialty,
 )
-from brainiac_backend.domain.models.unified_ir import (
+from src.domain.models.unified_ir import (
     IRAudit,
     IRBusinessOps,
     IRCompany,
@@ -35,14 +35,14 @@ from brainiac_backend.domain.models.unified_ir import (
     IRWorkflowStep,
     UnifiedIR,
 )
-from brainiac_backend.domain.services.comparator import BlueprintComparator
-from brainiac_backend.infrastructure.blueprints import JsonBlueprintRegistry
-from brainiac_backend.infrastructure.llm.groq_adapter import GroqStructuredLLMAdapter
-from brainiac_backend.infrastructure.seams.passthrough import (
+from src.domain.services.comparator import BlueprintComparator
+from src.infrastructure.blueprints import JsonBlueprintRegistry
+from src.infrastructure.llm.groq_adapter import GroqStructuredLLMAdapter
+from src.infrastructure.seams.passthrough import (
     PassThroughSigner,
     PassThroughValidator,
 )
-from brainiac_backend.infrastructure.storage.json_store import JsonFileArtifactStore
+from src.infrastructure.storage.json_store import JsonFileArtifactStore
 
 T = TypeVar("T", bound=BaseModel)
 

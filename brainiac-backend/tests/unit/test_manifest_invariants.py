@@ -1,6 +1,6 @@
 import pytest
 
-from brainiac_backend.domain.models.manifest import (
+from src.domain.models.manifest import (
     TERMINAL_HOLON_ID,
     AgentSpec,
     AgentTier,

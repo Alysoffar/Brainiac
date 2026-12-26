@@ -1,11 +1,11 @@
-from brainiac_backend.domain.models.manifest import (
+from src.domain.models.manifest import (
     AgentSpec,
     AgentTier,
     HolonSpec,
     HolonType,
     WorkerSpecialty,
 )
-from brainiac_backend.domain.models.unified_ir import (
+from src.domain.models.unified_ir import (
     IRAudit,
     IRBusinessOps,
     IRCompany,
@@ -14,7 +14,7 @@ from brainiac_backend.domain.models.unified_ir import (
     IRMethod,
     UnifiedIR,
 )
-from brainiac_backend.domain.services.topology_rules import (
+from src.domain.services.topology_rules import (
     extract_available_tools,
     find_topology_violations,
 )

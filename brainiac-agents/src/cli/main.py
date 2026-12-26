@@ -7,13 +7,13 @@ from typing import Annotated
 
 import typer
 
-from brainiac_agents.application.agents import CoordinatorAgent, WorkerAgent
-from brainiac_agents.application.factory import AgentFactory, SpawnedAgentPool
-from brainiac_agents.domain.exceptions import BrainiacAgentError
-from brainiac_agents.domain.models import ToolDefinition
-from brainiac_agents.infrastructure.ir_tool_registry import IRToolRegistry
-from brainiac_agents.infrastructure.json_contract_loader import JsonContractLoader
-from brainiac_agents.infrastructure.snapshot_exporter import JsonSnapshotExporter
+from ..application.agents import CoordinatorAgent, WorkerAgent
+from ..application.factory import AgentFactory, SpawnedAgentPool
+from ..domain.exceptions import BrainiacAgentError
+from ..domain.models import ToolDefinition
+from ..infrastructure.ir_tool_registry import IRToolRegistry
+from ..infrastructure.json_contract_loader import JsonContractLoader
+from ..infrastructure.snapshot_exporter import JsonSnapshotExporter
 
 app = typer.Typer(
     help="Trusted Brainiac — Pure zero-LLM agent instantiation from Zone 4 contracts.",

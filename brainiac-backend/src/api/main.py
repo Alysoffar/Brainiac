@@ -6,12 +6,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from brainiac_backend.application.bootstrapper import BootstrappedRuntime
-from brainiac_backend.application.design_orchestrator import TopologyCompilationError
-from brainiac_backend.container import AppContainer, build_container
-from brainiac_backend.domain.models.manifest import AgentTopologyManifest
-from brainiac_backend.domain.models.telemetry import PipelineMetrics
-from brainiac_backend.domain.models.unified_ir import UnifiedIR
+from ..application.bootstrapper import BootstrappedRuntime
+from ..application.design_orchestrator import TopologyCompilationError
+from ..container import AppContainer, build_container
+from ..domain.models.manifest import AgentTopologyManifest
+from ..domain.models.telemetry import PipelineMetrics
+from ..domain.models.unified_ir import UnifiedIR
 
 _container: AppContainer | None = None
 

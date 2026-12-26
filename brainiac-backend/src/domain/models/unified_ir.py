@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from brainiac_backend.domain.models.base import ImmutableModel
+from .base import ImmutableModel
 
 
 class IRAttribute(ImmutableModel):

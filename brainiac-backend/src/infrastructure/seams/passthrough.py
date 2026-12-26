@@ -1,8 +1,8 @@
 """Development no-op validator and signer."""
 from __future__ import annotations
 
-from brainiac_backend.domain.models.manifest import AgentTopologyManifest
-from brainiac_backend.ports.security import SignedManifest
+from ...domain.models.manifest import AgentTopologyManifest
+from ...ports.security import SignedManifest
 
 
 class PassThroughValidator:
