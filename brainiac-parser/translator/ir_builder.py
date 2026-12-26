@@ -1,5 +1,5 @@
-from Parser.models.ast_nodes import DiagramAST
-from Parser.models.ir import (
+from models.ast_nodes import DiagramAST
+from models.ir import (
     AttributeIR,
     DataModelIR,
     EntityIR,

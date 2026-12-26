@@ -22,8 +22,18 @@ dev = [
 [project.scripts]
 brainiac-agents = "brainiac_agents.cli.main:app"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = [
+    "brainiac_agents",
+    "brainiac_agents.application",
+    "brainiac_agents.cli",
+    "brainiac_agents.domain",
+    "brainiac_agents.infrastructure",
+    "brainiac_agents.ports",
+]
+
+[tool.setuptools.package-dir]
+brainiac_agents = "src"
 
 [tool.ruff]
 line-length = 100

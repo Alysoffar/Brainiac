@@ -26,8 +26,25 @@ dev = [
 [project.scripts]
 brainiac = "brainiac_backend.cli.main:app"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = [
+    "brainiac_backend",
+    "brainiac_backend.api",
+    "brainiac_backend.application",
+    "brainiac_backend.cli",
+    "brainiac_backend.domain",
+    "brainiac_backend.domain.models",
+    "brainiac_backend.domain.services",
+    "brainiac_backend.infrastructure",
+    "brainiac_backend.infrastructure.blueprints",
+    "brainiac_backend.infrastructure.llm",
+    "brainiac_backend.infrastructure.seams",
+    "brainiac_backend.infrastructure.storage",
+    "brainiac_backend.ports",
+]
+
+[tool.setuptools.package-dir]
+brainiac_backend = "src"
 
 [tool.ruff]
 line-length = 100

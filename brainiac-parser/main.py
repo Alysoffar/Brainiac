@@ -1,17 +1,17 @@
 import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from Parser.json_engine.normalizer import normalize_business_ops
-from Parser.json_engine.sanitizer import sanitize_json
-from Parser.models.ir import DataModelIR, UnifiedIR
-from Parser.translator.ir_builder import build_data_model
-from Parser.translator.linker import link_ir
-from Parser.uml.lexer import Lexer
-from Parser.uml.parser import Parser
+from json_engine.normalizer import normalize_business_ops
+from json_engine.sanitizer import sanitize_json
+from models.ir import DataModelIR, UnifiedIR
+from translator.ir_builder import build_data_model
+from translator.linker import link_ir
+from uml.lexer import Lexer
+from uml.parser import Parser
 
 
 def run_pipeline(

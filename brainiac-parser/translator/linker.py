@@ -1,6 +1,6 @@
 from typing import Any
 
-from Parser.models.ir import (
+from models.ir import (
     AuditMetadataIR,
     BusinessOpsIR,
     CompanyIR,
