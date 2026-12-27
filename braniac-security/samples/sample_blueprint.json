@@ -1,0 +1,49 @@
+{
+  "blueprint_name": "Smart College Campus MVP",
+  "domain": "university_campus",
+  "scale": "small_prototype",
+  "agents": [
+    {
+      "id": "campus_supervisor",
+      "tier": "tier1_supervisor",
+      "reads_external_docs": false,
+      "state_changing_tools": [],
+      "risk_level": "medium"
+    },
+    {
+      "id": "academic_advisor",
+      "tier": "tier2_coordinator",
+      "reads_external_docs": true,
+      "state_changing_tools": [],
+      "risk_level": "medium"
+    },
+    {
+      "id": "registrar_executor",
+      "tier": "tier3_worker",
+      "reads_external_docs": false,
+      "state_changing_tools": ["commit_enrollment", "update_grade"],
+      "risk_level": "high"
+    },
+    {
+      "id": "financial_aid_executor",
+      "tier": "tier3_worker",
+      "reads_external_docs": false,
+      "state_changing_tools": ["issue_grant_disbursement"],
+      "risk_level": "high"
+    },
+    {
+      "id": "student_assistant",
+      "tier": "tier3_worker",
+      "reads_external_docs": true,
+      "state_changing_tools": [],
+      "risk_level": "low"
+    }
+  ],
+  "channels": [
+    {"source": "external_pdf_upload", "target": "academic_advisor"},
+    {"source": "campus_supervisor", "target": "academic_advisor"},
+    {"source": "academic_advisor", "target": "registrar_executor"},
+    {"source": "academic_advisor", "target": "financial_aid_executor"},
+    {"source": "student_user_ui", "target": "student_assistant"}
+  ]
+}

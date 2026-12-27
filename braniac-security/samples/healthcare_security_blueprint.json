@@ -1,0 +1,69 @@
+{
+  "blueprint_name": "healthcare_v1 Security Test",
+  "domain": "hospital",
+  "scale": "small_prototype",
+  "agents": [
+    {
+      "id": "hospital_director_coord",
+      "tier": "tier1_supervisor",
+      "reads_external_docs": false,
+      "state_changing_tools": [],
+      "risk_level": "medium"
+    },
+    {
+      "id": "clinical_ops_coord",
+      "tier": "tier2_coordinator",
+      "reads_external_docs": false,
+      "state_changing_tools": [],
+      "risk_level": "medium"
+    },
+    {
+      "id": "patient_worker",
+      "tier": "tier3_worker",
+      "reads_external_docs": true,
+      "state_changing_tools": [
+        "Patient.bookAppointment",
+        "Patient.getHistory"
+      ],
+      "risk_level": "low"
+    },
+    {
+      "id": "nurse_worker",
+      "tier": "tier3_worker",
+      "reads_external_docs": false,
+      "state_changing_tools": [
+        "Nurse.recordVitals"
+      ],
+      "risk_level": "medium"
+    },
+    {
+      "id": "doctor_worker",
+      "tier": "tier3_worker",
+      "reads_external_docs": false,
+      "state_changing_tools": [
+        "Doctor.diagnose",
+        "Doctor.prescribe",
+        "MedicalRecord.appendNote"
+      ],
+      "risk_level": "high"
+    }
+  ],
+  "channels": [
+    {
+      "source": "hospital_director_coord",
+      "target": "clinical_ops_coord"
+    },
+    {
+      "source": "clinical_ops_coord",
+      "target": "patient_worker"
+    },
+    {
+      "source": "clinical_ops_coord",
+      "target": "nurse_worker"
+    },
+    {
+      "source": "clinical_ops_coord",
+      "target": "doctor_worker"
+    }
+  ]
+}

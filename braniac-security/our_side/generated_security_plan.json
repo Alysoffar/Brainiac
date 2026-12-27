@@ -1,0 +1,144 @@
+{
+  "agent_rules": [
+    {
+      "agent_id": "campus_supervisor",
+      "allowed_state_changing_tools": [],
+      "applied_tools": [],
+      "must_use_action_gateway": false,
+      "requires_sentinel": false,
+      "risk_level": "medium",
+      "tier": "tier1_supervisor"
+    },
+    {
+      "agent_id": "academic_advisor",
+      "allowed_state_changing_tools": [],
+      "applied_tools": [],
+      "must_use_action_gateway": false,
+      "requires_sentinel": false,
+      "risk_level": "medium",
+      "tier": "tier2_coordinator"
+    },
+    {
+      "agent_id": "registrar_executor",
+      "allowed_state_changing_tools": [
+        "commit_enrollment",
+        "update_grade"
+      ],
+      "applied_tools": [
+        "a2a_signed_envelopes",
+        "action_gateway",
+        "safeclaw_sentinel"
+      ],
+      "must_use_action_gateway": true,
+      "requires_sentinel": true,
+      "risk_level": "high",
+      "tier": "tier3_worker"
+    },
+    {
+      "agent_id": "financial_aid_executor",
+      "allowed_state_changing_tools": [
+        "issue_grant_disbursement"
+      ],
+      "applied_tools": [
+        "a2a_signed_envelopes",
+        "action_gateway",
+        "safeclaw_sentinel"
+      ],
+      "must_use_action_gateway": true,
+      "requires_sentinel": true,
+      "risk_level": "high",
+      "tier": "tier3_worker"
+    },
+    {
+      "agent_id": "student_assistant",
+      "allowed_state_changing_tools": [],
+      "applied_tools": [],
+      "must_use_action_gateway": false,
+      "requires_sentinel": false,
+      "risk_level": "low",
+      "tier": "tier3_worker"
+    }
+  ],
+  "blueprint_name": "Smart College Campus MVP",
+  "channel_rules": [
+    {
+      "applied_tools": [
+        "a2a_signed_envelopes",
+        "quarantined_intake"
+      ],
+      "signed_envelope_required": true,
+      "source": "external_pdf_upload",
+      "taint_tracking_required": true,
+      "target": "academic_advisor"
+    },
+    {
+      "applied_tools": [
+        "a2a_signed_envelopes",
+        "quarantined_intake"
+      ],
+      "signed_envelope_required": true,
+      "source": "campus_supervisor",
+      "taint_tracking_required": true,
+      "target": "academic_advisor"
+    },
+    {
+      "applied_tools": [
+        "a2a_signed_envelopes",
+        "quarantined_intake"
+      ],
+      "signed_envelope_required": true,
+      "source": "academic_advisor",
+      "taint_tracking_required": true,
+      "target": "registrar_executor"
+    },
+    {
+      "applied_tools": [
+        "a2a_signed_envelopes",
+        "quarantined_intake"
+      ],
+      "signed_envelope_required": true,
+      "source": "academic_advisor",
+      "taint_tracking_required": true,
+      "target": "financial_aid_executor"
+    },
+    {
+      "applied_tools": [
+        "a2a_signed_envelopes",
+        "quarantined_intake"
+      ],
+      "signed_envelope_required": true,
+      "source": "student_user_ui",
+      "taint_tracking_required": true,
+      "target": "student_assistant"
+    }
+  ],
+  "max_token_ttl_minutes": 30,
+  "owasp_coverage": [
+    "ASI01",
+    "ASI02",
+    "ASI03",
+    "ASI04",
+    "ASI05",
+    "ASI06",
+    "ASI07",
+    "ASI08",
+    "ASI09",
+    "ASI10"
+  ],
+  "selected_tools": [
+    "identity_pki",
+    "macaroon_tokens",
+    "quarantined_intake",
+    "action_gateway",
+    "supply_chain_registry",
+    "a2a_signed_envelopes",
+    "memory_broker_verifier",
+    "audit_saga_wal",
+    "safeclaw_sentinel",
+    "ts_guard",
+    "bpd_trust_monitor",
+    "kill_switch_control_plane",
+    "consensus_approval_queue"
+  ],
+  "spiffe_id_template": "spiffe://client.local/role/{role_id}/run/{uuid}"
+}
