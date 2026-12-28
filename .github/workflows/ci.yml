@@ -5,6 +5,8 @@ on:
     branches: [ main ]
   push:
     branches: [ main ]
+on:
+  workflow_dispatch: null
 
 jobs:
   test-core:
