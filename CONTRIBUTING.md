@@ -111,7 +111,7 @@ cd braniac-security && pip install -r requirements.txt pytest && pytest tests/
 From the repository root:
 
 ```bash
-python scripts/run_cycle.py
+python brainiac-scripts/run_cycle.py
 ```
 
 ### C. Docker Boot Check
