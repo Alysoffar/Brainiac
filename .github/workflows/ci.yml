@@ -28,7 +28,7 @@ jobs:
           pip install -e . pytest
           pytest tests/unit
 
-           - name: Test Visualizer Server
+      - name: Test Visualizer Server
         working-directory: brainiac-visualizer
         run: |
           pip install -r requirements.txt pytest
