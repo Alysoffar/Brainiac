@@ -40,7 +40,7 @@ Brainiac is a monorepo with 5 modules connected in a linear pipeline:
 ## 2. Hard Rules for Humans & AI Agents
 
 1. **Preserve Hexagonal Boundaries:** `brainiac-backend` and `brainiac-agents` use Ports & Adapters (`domain/`, `ports/`, `application/`, `infrastructure/`). Never import infrastructure adapters directly inside `domain/` or `application/`.
-2. **Never Break Contracts Silently:** The handoffs between modules are:
+2. **Never Break Contracts Silently:** Before changing parser, blueprint, manifest, or security handoff formats, read [CONTRACTS.md](./CONTRACTS.md) for JSON contract rules and versioning. The handoffs between modules are:
    * `Unified IR` (`brainiac-parser` -> `brainiac-backend`)
    * `Agent Manifest` (`brainiac-backend` -> `brainiac-agents` & `brainiac-visualizer`)
    * `Signed Deployment Package` (`brainiac-security/our_side` -> `brainiac-security/client_side`)

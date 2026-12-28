@@ -19,7 +19,7 @@ Brainiac uses 4 distinct JSON formats. Do not confuse them or edit a contract si
    - Current schema version: 1.2.0
 
 4. Agent Manifest & Security Package (Backend/Security Output -> Agents, Sim, Visualizer)
-   - Example: braniac-security/handoff/signed_deployment_package.json
+   - Example: brainiac-security/handoff/signed_deployment_package.json
    - Source of truth: brainiac-backend/src/domain/models/manifest.py & brainiac-agents/src/domain/contract.py
 
 ## Domain Blueprint Rules (v1.2.0)
