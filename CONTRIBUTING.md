@@ -19,7 +19,7 @@ Brainiac is a monorepo with 5 modules connected in a linear pipeline:
         │
         ├──► 4. brainiac-visualizer   (3D Orbital & 2D Blueprint web frontend)
         │
-        ▼  (Future: 5. braniac-security Control Plane & Client Containment)
+        ▼  (Future: 5. brainiac-security Control Plane & Client Containment)
 3. brainiac-agents        (Contract-driven agent factory + IR tool registry)
 ```
 
@@ -31,9 +31,9 @@ Brainiac is a monorepo with 5 modules connected in a linear pipeline:
 | `brainiac-backend/` | Python, FastAPI, Ports & Adapters | Orchestrates Unified IR + blueprints into Agent Manifests | **Blocking** (`test-core`) |
 | `brainiac-agents/` | Python, Ports & Adapters | Loads contracts, registers IR tools, instantiates agents | **Blocking** (`test-core`) |
 | `brainiac-visualizer/` | Vanilla JS/HTML/CSS + `serve.py` | Renders 3D orbital & blueprint views of the system | **Blocking** (`test-core`) |
-| `braniac-security/` | Python (`our_side/` & `client_side/`) | Policy composition, package signing, runtime guardrails | **WIP / Non-blocking** |
+| `brainiac-security/` | Python (`our_side/` & `client_side/`) | Policy composition, package signing, runtime guardrails | **WIP / Non-blocking** |
 
-> **Security Note (WIP):** `braniac-security` is currently under active development. `brainiac-backend` uses `src/infrastructure/seams/passthrough.py` as a temporary seam. Do **not** hardcode security dependencies into core modules until the security contract is finalized.
+> **Security Note (WIP):** `brainiac-security` is currently under active development. `brainiac-backend` uses `src/infrastructure/seams/passthrough.py` as a temporary seam. Do **not** hardcode security dependencies into core modules until the security contract is finalized.
 
 ---
 
@@ -43,7 +43,7 @@ Brainiac is a monorepo with 5 modules connected in a linear pipeline:
 2. **Never Break Contracts Silently:** The handoffs between modules are:
    * `Unified IR` (`brainiac-parser` -> `brainiac-backend`)
    * `Agent Manifest` (`brainiac-backend` -> `brainiac-agents` & `brainiac-visualizer`)
-   * `Signed Deployment Package` (`braniac-security/our_side` -> `braniac-security/client_side`)
+   * `Signed Deployment Package` (`brainiac-security/our_side` -> `brainiac-security/client_side`)
    * If you add, rename, or remove a field in any of these JSON structures, you **must** update all affected consumers in the same PR and document the schema change in the PR description.
 3. **No Hardcoded Local Paths:** All cross-module file exchanges during local/Docker runs must use the root `shared_artifacts/` directory.
 4. **No Secrets in Git:** Never commit `.env` files or private keys. Copy `brainiac-backend/.env.example` to `brainiac-backend/.env` locally.
@@ -102,8 +102,8 @@ cd brainiac-agents && pip install -e . pytest && pytest tests/unit
 # Visualizer
 cd brainiac-visualizer && pip install pytest && pytest test_serve.py
 
-# Security (WIP - run if you touched braniac-security)
-cd braniac-security && pip install -r requirements.txt pytest && pytest tests/
+# Security (WIP - run if you touched brainiac-security)
+cd brainiac-security && pip install -r requirements.txt pytest && pytest tests/
 ```
 
 ### B. End-to-End System Cycle

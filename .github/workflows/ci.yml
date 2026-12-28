@@ -46,7 +46,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install & Test Security (WIP)
-        working-directory: braniac-security
+        working-directory: brainiac-security
         run: |
           pip install -r requirements.txt pytest
           pytest tests/
