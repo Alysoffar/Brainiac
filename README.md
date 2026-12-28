@@ -7,24 +7,33 @@ workflow.
 
 ## How it works
 
-```text
-PlantUML model + business operations JSON
-                    |
-                    v
-              Brainiac Parser
-                    |
-                    v
-                 Unified IR
-                    |
-                    v
-      Backend + industry domain blueprint
-                    |
-                    v
-             Agent Manifest
-               /         \
-              v           v
-      Agent Factory    Visualizer
+```mermaid
+flowchart LR
+    UML["PlantUML model<br/>(.puml)"] --> Parser["Brainiac Parser"]
+    Ops["Business operations<br/>JSON"] --> Parser
+    Parser --> IR["Unified IR"]
+    IR --> Backend["Backend API"]
+    Blueprint["Industry domain<br/>blueprint"] --> Backend
+    Groq["Groq API"] --> Backend
+    Backend --> Manifest["Agent Manifest"]
+    Manifest --> Agents["Agent Factory"]
+    Manifest --> Visualizer["3D + 2D Visualizer"]
+    Backend -. "WIP security handoff" .-> Security["Security tools<br/>Policy + signing"]
+    Security -. "WIP signed package" .-> Agents
+
+    classDef source fill:#eef6ff,stroke:#4a86e8,color:#1f2937
+    classDef service fill:#effaf3,stroke:#2e8b57,color:#1f2937
+    classDef contract fill:#fff7e6,stroke:#d69e2e,color:#1f2937
+    classDef wip fill:#fff1f2,stroke:#d14,color:#1f2937,stroke-dasharray:5 5
+
+    class UML,Ops,Blueprint,Groq source
+    class Parser,Backend,Agents,Visualizer service
+    class IR,Manifest contract
+    class Security wip
 ```
+
+Solid arrows show the main data flow; dashed arrows mark the security handoff
+that is still under development.
 
 1. **Parser** reads PlantUML and business operations JSON and produces a
    Unified Intermediate Representation (Unified IR).
