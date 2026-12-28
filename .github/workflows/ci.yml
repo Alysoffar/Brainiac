@@ -1,0 +1,52 @@
+name: Brainiac CI
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  test-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install & Test Backend
+        working-directory: brainiac-backend
+        run: |
+          pip install -e . pytest
+          pytest tests/unit
+
+      - name: Install & Test Agents
+        working-directory: brainiac-agents
+        run: |
+          pip install -e . pytest
+          pytest tests/unit
+
+           - name: Test Visualizer Server
+        working-directory: brainiac-visualizer
+        run: |
+          pip install -r requirements.txt pytest
+          pytest test_serve.py
+
+
+  test-security-wip:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install & Test Security (WIP)
+        working-directory: braniac-security
+        run: |
+          pip install -r requirements.txt pytest
+          pytest tests/
