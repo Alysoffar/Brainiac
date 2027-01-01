@@ -162,7 +162,7 @@ used throughout this thesis.
 ADAS & Automated Design of Agentic Systems\\
 A2A & Agent2Agent Protocol\\
 API & Application Programming Interface\\
-BPD & Node Contribution Backpropagation\\
+BPD & Backward Propagation Detection\\
 DAG & Directed Acyclic Graph\\
 ERD & Entity-Relationship Diagram\\
 HITL & Human-in-the-Loop\\
@@ -569,7 +569,7 @@ auditors and code-analysis filters \cite{chennabasappa2025llamafirewall}. At
 the multi-agent graph level, \emph{provenance and taint tracking} label data
 originating from untrusted inputs so downstream policy engines can restrict
 sensitive state mutations. Furthermore, graph-based monitoring techniques such
-as Node Contribution Backpropagation (BPD) track directed inter-agent
+as Backward Propagation Detection (BPD) track directed inter-agent
 interaction graphs to estimate each node's influence on final outputs, helping
 operators flag corrupted or anomalous agent paths for containment
 \cite{wu2026bpd}.
@@ -766,7 +766,7 @@ Huang et al.\ model prompt-injection and tool-poisoning attacks embedded within
 tool metadata \cite{huang2026mcp}. These findings align with the OWASP Top~10
 for Agentic Applications \cite{owasp2025agentic} and motivate layered runtime
 guardrails such as LlamaFirewall \cite{chennabasappa2025llamafirewall} and
-graph-level corruption monitoring via Node Contribution Backpropagation
+graph-level corruption monitoring via Backward Propagation Detection
 \cite{wu2026bpd}. Consequently, \systemname{} favors versioned, signed
 declarative manifests with pinned tool-description hashes and explicit
 allowlists over unconstrained runtime code generation.
@@ -1599,8 +1599,8 @@ constraints.
 
 In parallel, the BPD DAG controller (AGT-05) maintains a signed interaction
 graph \(G=(V,E,W)\), where vertices represent agents and directed edges carry
-signed weights \(w_{uv}\in[-1,1]\). Following Node Contribution
-Backpropagation \cite{wu2026bpd}, an agent's aggregate contribution score along
+signed weights \(w_{uv}\in[-1,1]\). Following Backward Propagation Detection
+\cite{wu2026bpd}, an agent's aggregate contribution score along
 paths leading to the output node \(A_{\mathrm{out}}\) is computed as:
 \[
 C(A_i)=\sum_{p\in\mathrm{Paths}(A_i\rightarrow A_{\mathrm{out}})}
