@@ -152,7 +152,7 @@ def test_uploaded_prompt_injection_is_rejected_by_parser() -> None:
         parse_uploaded_artifact("unsafe.json", data)
 
 
-def test_parsed_ir_uses_backend_cache_by_default() -> None:
+def test_parsed_ir_uses_backend_cache_by_default(tmp_path: Path) -> None:
     class FakeResponse:
         def __enter__(self):
             return self
@@ -161,20 +161,27 @@ def test_parsed_ir_uses_backend_cache_by_default() -> None:
             return None
 
         def read(self):
-            return b'{"runtime":{"agents_by_id":{}}}'
+            return b'{"manifest":{},"signature":"signed","runtime":{"agents_by_id":{}}}'
 
     unified_ir = {"business_ops": {"company": {"name": "Example"}}}
-    with patch("urllib.request.urlopen", return_value=FakeResponse()) as urlopen:
+    with (
+        patch("serve.IMPORT_OUTPUT_DIR", tmp_path),
+        patch("urllib.request.urlopen", return_value=FakeResponse()) as urlopen,
+    ):
         result = compile_unified_ir(unified_ir)
 
     request = urlopen.call_args.args[0]
     assert urlparse(request.full_url).path == "/v1/compile"
     assert parse_qs(urlparse(request.full_url).query) == {}
     assert json.loads(request.data) == unified_ir
-    assert result == {"runtime": {"agents_by_id": {}}}
+    assert result == {
+        "manifest": {},
+        "signature": "signed",
+        "runtime": {"agents_by_id": {}},
+    }
 
 
-def test_parsed_ir_can_bypass_cache_for_regeneration() -> None:
+def test_parsed_ir_can_bypass_cache_for_regeneration(tmp_path: Path) -> None:
     class FakeResponse:
         def __enter__(self):
             return self
@@ -183,15 +190,57 @@ def test_parsed_ir_can_bypass_cache_for_regeneration() -> None:
             return None
 
         def read(self):
-            return b'{"runtime":{"agents_by_id":{}}}'
+            return b'{"manifest":{},"signature":"signed","runtime":{"agents_by_id":{}}}'
 
     unified_ir = {"business_ops": {"company": {"name": "Example"}}}
-    with patch("urllib.request.urlopen", return_value=FakeResponse()) as urlopen:
+    with (
+        patch("serve.IMPORT_OUTPUT_DIR", tmp_path),
+        patch("urllib.request.urlopen", return_value=FakeResponse()) as urlopen,
+    ):
         compile_unified_ir(unified_ir, no_cache=True)
 
     request = urlopen.call_args.args[0]
     assert parse_qs(urlparse(request.full_url).query) == {"no_cache": ["true"]}
     assert json.loads(request.data) == unified_ir
+
+
+def test_compiled_import_saves_company_named_outputs(tmp_path: Path) -> None:
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def read(self):
+            return (
+                b'{"manifest":{"agents":[]},"signature":"signed",'
+                b'"runtime":{"agents_by_id":{"agent-1":{}}}}'
+            )
+
+    unified_ir = {"business_ops": {"company": {"name": "Example / North"}}}
+    with (
+        patch("serve.IMPORT_OUTPUT_DIR", tmp_path),
+        patch("urllib.request.urlopen", return_value=FakeResponse()),
+    ):
+        compile_unified_ir(unified_ir)
+
+    import_dirs = list(tmp_path.iterdir())
+    assert len(import_dirs) == 1
+    output_dir = import_dirs[0]
+    assert output_dir.name.startswith("Example_North_")
+    saved_ir = json.loads(
+        (output_dir / "Example_North_unified_ir.json").read_text(encoding="utf-8")
+    )
+    assert saved_ir == unified_ir
+    assert json.loads(
+        (output_dir / "Example_North_agent_blueprint.json").read_text(encoding="utf-8")
+    ) == {"manifest": {"agents": []}, "signature": "signed"}
+    assert json.loads(
+        (output_dir / "Example_North_runtime.json").read_text(encoding="utf-8")
+    ) == {
+        "agents_by_id": {"agent-1": {}}
+    }
 
 
 def test_delete_compilation_sends_identity_to_backend() -> None:

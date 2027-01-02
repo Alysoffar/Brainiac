@@ -9,11 +9,14 @@ services:
       - ./shared_artifacts:/shared_artifacts
 
   visualizer:
-    build: ./brainiac-visualizer
+    build:
+      context: .
+      dockerfile: brainiac-visualizer/Dockerfile
     ports:
       - "8080:8080"
     environment:
       BRAINIAC_BACKEND_URL: http://backend:8000
+      BRAINIAC_IMPORT_OUTPUT_DIR: /shared_artifacts/imports
     volumes:
       - ./shared_artifacts:/shared_artifacts
     depends_on:

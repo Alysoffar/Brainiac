@@ -106,9 +106,12 @@ blueprints, and agent manifests/security handoffs. Read
 their producers and consumers together.
 
 Compose mounts the repository's `shared_artifacts/` directory into the backend
-and visualizer containers. The end-to-end artifact writing and discovery flow
-is still being wired up, so starting the containers alone will not populate
-that directory.
+and visualizer containers. After a successful visualizer import and compile,
+the visualizer saves `<company>_unified_ir.json`,
+`<company>_agent_blueprint.json` (manifest and signature), and
+`<company>_runtime.json` under a unique, company-named
+`shared_artifacts/imports/` subdirectory. Starting the containers alone does
+not populate that directory.
 
 ## Development and tests
 

@@ -9,6 +9,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 import socket
 import sys
 import tempfile
@@ -17,16 +18,24 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
+from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from pydantic import ValidationError
 
 VISUALIZER_DIR = Path(__file__).resolve().parent
 WORKSPACE_ROOT = VISUALIZER_DIR.parent
 PARSER_DIR = WORKSPACE_ROOT / "brainiac-parser"
+IMPORT_OUTPUT_DIR = Path(
+    os.environ.get(
+        "BRAINIAC_IMPORT_OUTPUT_DIR",
+        str(WORKSPACE_ROOT / "shared_artifacts" / "imports"),
+    )
+)
 BACKEND_URL = os.environ.get("BRAINIAC_BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
 MAX_REQUEST_BYTES = 5 * 1024 * 1024 + 64 * 1024
 
@@ -119,7 +128,55 @@ def compile_unified_ir(
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=120) as response:
-        return json.loads(response.read().decode("utf-8"))
+        compiled = json.loads(response.read().decode("utf-8"))
+    save_import_outputs(unified_ir, compiled)
+    return compiled
+
+
+def save_import_outputs(
+    unified_ir: dict[str, Any],
+    compiled: dict[str, Any],
+) -> Path:
+    """Persist the parsed IR, signed agent blueprint, and runtime for one import."""
+    business_ops = unified_ir.get("business_ops")
+    company = business_ops.get("company") if isinstance(business_ops, dict) else None
+    company_name = company.get("name") if isinstance(company, dict) else None
+    if not isinstance(company_name, str) or not company_name.strip():
+        raise RuntimeError("Parsed UnifiedIR is missing the company name.")
+
+    company_stem = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", company_name.strip())
+    company_stem = re.sub(r"[\s_]+", "_", company_stem).strip(" ._")[:80].rstrip(" ._")
+    if not company_stem:
+        raise RuntimeError("Company name cannot be used for output filenames.")
+
+    runtime = compiled.get("runtime")
+    if not isinstance(runtime, dict):
+        raise RuntimeError("AI backend response did not contain a runtime artifact.")
+    manifest = compiled.get("manifest")
+    signature = compiled.get("signature")
+    if not isinstance(manifest, dict) or not isinstance(signature, str):
+        raise RuntimeError("AI backend response did not contain a signed agent blueprint.")
+
+    import_id = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{uuid4().hex}"
+    output_dir = IMPORT_OUTPUT_DIR / f"{company_stem}_{import_id}"
+    output_dir.mkdir(parents=True, exist_ok=False)
+    (output_dir / f"{company_stem}_unified_ir.json").write_text(
+        json.dumps(unified_ir, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    (output_dir / f"{company_stem}_agent_blueprint.json").write_text(
+        json.dumps(
+            {"manifest": manifest, "signature": signature},
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    (output_dir / f"{company_stem}_runtime.json").write_text(
+        json.dumps(runtime, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    return output_dir
 
 
 def delete_compilation(organization_name: str, cache_key: str) -> dict[str, Any]:
